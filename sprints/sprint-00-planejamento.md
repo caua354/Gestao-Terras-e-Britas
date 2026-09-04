@@ -2,36 +2,52 @@
 
 ## Contexto
 
-Descreva o ponto de partida da disciplina, as restrições iniciais, as premissas conhecidas e o escopo que motivou a organização da sprint de planejamento.
+A disciplina Projeto Integrador II do UniCEUB adota a metodologia Scrum, com sprints de 2 semanas e entregas versionadas no GitHub Enterprise Campus-CEUB. O projeto SGCC (Sistema de Gestão de Comércio e Cobrança) partiu de uma equipe sem experiência prévia em desenvolvimento de aplicações web completas e sem stack tecnológica definida. Esta sprint de planejamento concentra a organização inicial da equipe, a elaboração dos Artefatos 1 e 2 do Documento de Software e a definição da stack, já com parte do cronograma original da disciplina em atraso.
 
 ## Equipe
 
-Liste os participantes, a turma, a disciplina e demais informações relevantes para identificar o grupo responsável.
+Luis Britto (líder), João Lucas, Cauã Medeiros e Fernanda Moraes — Projeto Integrador II, sob orientação da Profª Adriana Falcomer Pontes.
 
 ## Papéis
 
-Registre os papéis assumidos pelo grupo, como responsável por produto, facilitação, documentação, desenvolvimento, validação ou comunicação.
+- **Luis Britto**: líder da equipe, responsável pelo produto, organização do backlog e ponto focal com a professora.
+- **João Lucas, Cauã Medeiros, Fernanda Moraes**: desenvolvimento, documentação e validação das entregas.
+
+*(Papéis a detalhar/ajustar pela equipe conforme a divisão real de frentes de trabalho.)*
 
 ## Cadência escolhida
 
-Explique a duração da sprint, a frequência de checkpoints, os momentos de revisão e o formato de acompanhamento adotado.
+Sprints de 2 semanas, conforme calendário da disciplina, com Planning no início da sprint, Daily ao longo do ciclo e Review ao final de cada sprint.
 
 ## Problema
 
-Explique o desafio principal que a equipe precisa resolver durante o ciclo inicial de organização.
+Pequenos vendedores e comerciantes autônomos controlam vendas, estoque e valores fiados manualmente (cadernos/planilhas) e divulgam produtos enviando fotos individualmente pelo WhatsApp, o que gera erros, perda de tempo e dificuldade de cobrança. Os ERPs disponíveis no mercado são caros e complexos para essa realidade.
 
 ## Objetivo
 
-Defina o resultado esperado para encerrar o planejamento com clareza e critério verificável.
+Encerrar esta sprint com: (1) o Documento de Software (Artefatos 1 e 2) validado pela equipe; (2) a stack tecnológica definida e registrada em ADR; (3) o backlog inicial estruturado em épicos, features e PBIs, pronto para ser migrado ao GitHub Project assim que o acesso for liberado.
 
 ## Riscos
 
-Liste os riscos iniciais, as dependências, as restrições de prazo, as lacunas de conhecimento ou os fatores que possam comprometer a execução.
+- Atraso em relação ao cronograma original da disciplina (sprints de agosto já vencidas).
+- Curva de aprendizado da equipe com a stack escolhida (React, Node.js/Express, PostgreSQL).
+- Dependência da liberação do acesso institucional ao GitHub para migrar o backlog e abrir as primeiras issues.
 
 ## Backlog inicial
 
-Relacione os itens priorizados para o início do trabalho, com breve descrição e referência para as `issues`, quando existirem.
+Organizado em épicos (módulos do sistema):
+
+- **Épico 1 — Gestão de Estoque**: cadastro de produtos, controle de quantidade, alertas de estoque baixo.
+- **Épico 2 — Gestão de Clientes e Fiado**: cadastro de clientes, controle de saldo devedor, geração de extrato de cobrança.
+- **Épico 3 — Catálogo Digital e Integração com WhatsApp**: vitrine de produtos, botão de compra via WhatsApp.
+- **Épico 4 — Autenticação e Acesso**: login do comerciante.
+
+O detalhamento em features e PBIs está no Documento de Software SGCC (versão 3), seção 7, e deve ser migrado para issues assim que o GitHub Project estiver disponível.
 
 ## Acordos de trabalho
 
-Documente os combinados de comunicação, a definição de pronto, a revisão, o registro de evidências e os critérios de colaboração da equipe.
+- Toda demanda de trabalho passa por uma issue antes de iniciar (sem commit direto na `main`).
+- Pull requests exigem ao menos uma review antes do merge.
+- Commits pequenos, frequentes e com mensagens no padrão definido em `CONTRIBUTING.md`.
+- Comunicação da equipe centralizada em [canal a definir pela equipe — ex.: grupo de WhatsApp/Discord].
+- Relatório da sprint atualizado ao final de cada ciclo, com evidências (issues, PRs, documentos).
