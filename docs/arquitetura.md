@@ -1,31 +1,115 @@
 # Arquitetura
 
-Este documento é um template genérico e deve permanecer independente de stack até que a turma defina oficialmente a sua tecnologia.
+Este documento descreve a arquitetura técnica definida para o SGCC (Sistema de Gestão de Comércio e Cobrança), após a definição oficial da stack pela equipe (ver [ADR-0001](decisoes/ADR-0001-stack-tecnologica.md)).
 
 ## Contexto técnico
 
-Descreva as restrições do problema, o ambiente acadêmico, o tipo de produto, os canais de uso, os requisitos de operação e os limites conhecidos, sem antecipar linguagem, framework ou provedor antes da decisão da turma.
+O SGCC é um projeto acadêmico (Projeto Integrador II) desenvolvido por uma equipe iniciante em desenvolvimento web, com prazo até 26/11/2026 para a entrega do software completo. A solução precisa atender dois canais de uso — um painel interno para o comerciante e um catálogo público para o cliente final — com baixo custo operacional (hospedagem gratuita) e arquitetura simples o suficiente para ser mantida por uma equipe de 4 pessoas em um semestre. Não há integração com sistemas de pagamento nem com APIs pagas nesta fase; a comunicação com o cliente final ocorre via WhatsApp.
 
 ## Componentes
 
-Mapeie os principais blocos da solução, suas responsabilidades, fronteiras e relações, usando nomes funcionais como interface, serviço, processamento, armazenamento ou integração.
+A solução segue uma arquitetura em três camadas:
+
+- **Front-end (React – SPA)**: interface única que atende tanto o painel do comerciante quanto o catálogo digital público.
+- **Back-end (API REST – Node.js + Express)**: concentra as regras de negócio (autenticação, estoque, clientes, vendas, saldo devedor) e é a única camada com acesso direto ao banco de dados.
+- **Banco de dados (PostgreSQL)**: armazenamento relacional dos dados de usuários, clientes, produtos, vendas e pagamentos.
+
+```mermaid
+flowchart TD
+    subgraph Usuarios["Usuários"]
+        A["Comerciante (painel interno)"]
+        B["Cliente final (catálogo público)"]
+    end
+    subgraph Frontend["Front-end — Vercel"]
+        C["React (SPA)"]
+    end
+    subgraph Backend["Back-end — Render / Railway"]
+        D["API REST — Node.js + Express"]
+        E[("PostgreSQL")]
+    end
+    F["WhatsApp (link wa.me)"]
+
+    A -->|HTTPS| C
+    B -->|HTTPS| C
+    C -->|JSON / REST| D
+    D -->|SQL| E
+    C -->|abre link no clique de compra| F
+```
 
 ## Integrações
 
-Registre os sistemas externos, as APIs, as plataformas institucionais, as fontes de dados ou os serviços de terceiros previstos, incluindo finalidade, risco e dependência.
+- **WhatsApp**: integração leve via link `wa.me`, sem custo e sem necessidade de API paga — o botão de compra do catálogo monta a URL com uma mensagem pré-formatada contendo os itens escolhidos.
+- **Vercel**: hospedagem do front-end, com deploy automático a partir da branch `main` do GitHub.
+- **Render / Railway**: hospedagem do back-end (API) e do banco PostgreSQL, também com deploy automático via GitHub.
+
+Não há, até o momento, integração com gateways de pagamento, ERPs externos ou serviços de terceiros além dos citados.
 
 ## Dados
 
-Explique quais dados entram, como circulam, onde são armazenados, quais cuidados de privacidade se aplicam e como o time pretende manter a consistência e a rastreabilidade.
+Os dados tratados pelo sistema envolvem informações de comerciantes (usuários), clientes, produtos, vendas e pagamentos — incluindo dados financeiros (saldo devedor). O acesso ao banco é feito exclusivamente pela API, o que garante um único ponto de validação e controle de integridade. O saldo devedor de um cliente **não é armazenado diretamente**: é calculado a partir da soma das vendas fiadas em aberto menos os pagamentos registrados, evitando inconsistência entre tabelas. Dados de clientes seguem os princípios da LGPD (uso restrito à finalidade comercial do comerciante que os cadastrou).
+
+```mermaid
+erDiagram
+    USUARIO ||--o{ CLIENTE : cadastra
+    USUARIO ||--o{ PRODUTO : possui
+    CLIENTE ||--o{ VENDA : realiza
+    VENDA ||--o{ ITEM_VENDA : contem
+    PRODUTO ||--o{ ITEM_VENDA : gera
+    VENDA ||--o{ PAGAMENTO : quita
+
+    USUARIO {
+        int id PK
+        string nome
+        string email
+        string senha_hash
+    }
+    CLIENTE {
+        int id PK
+        int usuario_id FK
+        string nome
+        string telefone
+    }
+    PRODUTO {
+        int id PK
+        int usuario_id FK
+        string nome
+        decimal preco
+        int quantidade_estoque
+    }
+    VENDA {
+        int id PK
+        int usuario_id FK
+        int cliente_id FK
+        string tipo
+        decimal valor_total
+        string status
+    }
+    ITEM_VENDA {
+        int id PK
+        int venda_id FK
+        int produto_id FK
+        int quantidade
+        decimal preco_unitario
+    }
+    PAGAMENTO {
+        int id PK
+        int venda_id FK
+        decimal valor
+    }
+```
+
+O modelo lógico completo (tipos de dados, restrições e chaves) está detalhado no Documento de Software, seção 10.
 
 ## Decisões técnicas
 
-Documente os critérios de escolha, as opções consideradas, os trade-offs e o momento da decisão. Até a definição da turma, use este espaço para registrar perguntas, premissas e restrições, e não para fixar a stack.
+A escolha da stack (React + Node.js/Express + PostgreSQL) e das plataformas de hospedagem (Vercel + Render/Railway) está registrada e justificada em [ADR-0001 — Escolha da stack tecnológica](decisoes/ADR-0001-stack-tecnologica.md), com os critérios de custo, dificuldade e qualidade considerados.
 
 ## Riscos
 
-Liste os riscos técnicos, de integração, de dados, de prazo e de dependência externa, com o impacto esperado e a estratégia de mitigação.
+- **Curva de aprendizado**: a equipe é iniciante nas tecnologias escolhidas — mitigação: uso de uma única linguagem (JavaScript) em toda a stack para reduzir a carga cognitiva.
+- **Camadas gratuitas de hospedagem**: Render/Railway podem hibernar instâncias gratuitas por inatividade — mitigação: testar o tempo de resposta antes de cada avaliação e, se necessário, migrar para outro provedor gratuito equivalente.
+- **Dependência do WhatsApp Web/App do cliente**: o link `wa.me` depende do cliente ter o WhatsApp instalado — mitigação: exibir também o número de telefone como alternativa manual no catálogo.
 
 ## Diagramas e relação com ADRs
 
-Inclua diagramas de contexto, componentes, fluxo ou implantação quando ajudarem a explicar a solução. Quando uma decisão técnica for consolidada, registre o racional em um ADR e vincule o diagrama ou a seção correspondente.
+Os diagramas de arquitetura e do modelo de dados estão nas seções acima. Qualquer mudança relevante na arquitetura (ex.: troca de banco, inclusão de novo serviço externo) deve gerar um novo ADR em `docs/decisoes/`, referenciando este documento e a seção alterada.
