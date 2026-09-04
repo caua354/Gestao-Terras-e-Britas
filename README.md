@@ -1,34 +1,32 @@
-# Nome do projeto 
+# SGCC – Sistema de Gestão de Comércio e Cobrança
 
 Repositório institucional de Projeto Integrador criado a partir do template do CEUB.
 
-> **Professor(a):** Leia as AS DIRETRIZES INSTITUCIONAIS constantes no repositório [DIRETRIZES](https://github.com/CAMPUSCEUB/DIRETRIZES), em especial o [Guia dos Professores](https://github.com/CAMPUSCEUB/DIRETRIZES/guias/github-enterprise-campus-ceub.md) e o [checklist do GitHub Enterprise](https://github.com/CAMPUSCEUB/DIRETRIZES/guias/github-enterprise-campus-ceub.md).
->
-> **Estudante:** Leia o [guia dos alunos](docs/guia-alunos.md).
+> Professor(a): Leia as AS DIRETRIZES INSTITUCIONAIS constantes no repositório [DIRETRIZES](#), em especial o [Guia dos Professores](#) e o [checklist do GitHub Enterprise](#).
+> Estudante: Leia o [guia dos alunos](#).
 
-
-## Identificação do repositório 
+## Identificação do repositório
 
 | Campo | Informação |
-| --- | --- |
+|---|---|
 | Instituição | CEUB |
 | Organização no GitHub | CampusCEUB |
-| Professor(a) responsável pela criação: | [Informar DRT e o(a) nome do professor(a)] |
-| Equipe | A equipe está listada nos times ou inserida diretamente no acesso a este repositório|
-| IDProjeto | Informar o ID do Projeto conforme consta no Portfólio de Projetos de TI do CEUB|
+| Professor(a) responsável pela criação | Prof.ª Adriana Falcomer Pontes — *(DRT a confirmar com a professora)* |
+| Equipe | Luis Britto (líder), João Lucas, Cauã Medeiros, Fernanda Moraes |
+| IDProjeto | 20260231 |
 
 ## Problema
 
-Descreva sucintamente o problema, a oportunidade ou a necessidade que este projeto pretende tratar.
+Pequenos vendedores e comerciantes autônomos ainda controlam vendas, estoque e valores fiados de forma manual, em cadernos ou planilhas, o que gera erros, esquecimentos e dificuldade de cobrança. Além disso, divulgam produtos enviando fotos individualmente pelo WhatsApp, o que não escala, e os ERPs disponíveis no mercado são caros e complexos demais para a realidade desse público.
 
 ## Solução proposta
 
-Descreva sucintamente a solução planejada, o público atendido e o valor esperado.
+O SGCC é uma aplicação web enxuta dividida em duas frentes integradas: um **painel interno** para o comerciante controlar estoque, clientes e saldo devedor, e um **catálogo digital público** integrado ao WhatsApp, que permite ao cliente final visualizar os produtos e iniciar a compra com um clique. O valor esperado é reduzir a inadimplência, aumentar as vendas e eliminar o controle manual em cadernos/planilhas.
 
 ## Estrutura deste repositório
 
 | Item | Link |
-| --- | --- |
+|---|---|
 | Backlog | Vincular o GitHub Project |
 | Sprints | [sprints/README.md](sprints/README.md) |
 | Entregas | [entregas/README.md](entregas/README.md) |
