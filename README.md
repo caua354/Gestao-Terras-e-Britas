@@ -21,7 +21,7 @@ Pequenos vendedores e comerciantes autônomos ainda controlam vendas, estoque e 
 
 ## Solução proposta
 
-O SGCC é uma aplicação web enxuta dividida em duas frentes integradas: um **painel interno** para o comerciante controlar estoque, clientes e saldo devedor, e um **catálogo digital público** integrado ao WhatsApp, que permite ao cliente final visualizar os produtos e iniciar a compra com um clique. O valor esperado é reduzir a inadimplência, aumentar as vendas e eliminar o controle manual em cadernos/planilhas.
+O SGCC é uma aplicação web enxuta dividida em duas frentes integradas: um **painel interno** para o comerciante controlar estoque, clientes e saldo devedor, e um **catálogo digital público** integrado ao WhatsApp, que permite ao cliente final visualizar os produtos e iniciar a compra com um clique. O valor esperado é reduzir a inadimplência, aumentar as vendas e eliminar o controle manual em cadernos/planilhas Para otimizar a gestão financeira e mitigar riscos de perdas.
 
 ## Estrutura deste repositório
 
