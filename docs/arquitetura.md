@@ -50,55 +50,58 @@ Os dados tratados pelo sistema envolvem informações de comerciantes (usuários
 
 ```mermaid
 erDiagram
-    USUARIO ||--o{ CLIENTE : cadastra
-    USUARIO ||--o{ PRODUTO : possui
-    CLIENTE ||--o{ VENDA : realiza
-    VENDA ||--o{ ITEM_VENDA : contem
-    PRODUTO ||--o{ ITEM_VENDA : gera
-    VENDA ||--o{ PAGAMENTO : quita
+    USUARIOS ||--o{ CLIENTES : "(1,1) cadastra (0,n)"
+    USUARIOS ||--o{ PRODUTOS : "(1,1) possui (0,n)"
+    USUARIOS ||--o{ VENDAS : "(1,1) gerencia (0,n)"
+    CLIENTES ||--o{ VENDAS : "(1,1) realiza (0,n)"
+    PRODUTOS ||--o{ VENDAS : "(1,1) contem (0,n)"
+    VENDAS ||--o{ PAGAMENTOS : "(1,1) recebe (0,n)"
 
-    USUARIO {
+    USUARIOS {
         int id PK
-        string nome
-        string email
-        string senha_hash
+        varchar_120 nome
+        varchar_150 email
+        varchar_255 senha_hash
+        varchar_20 telefone
+        timestamp criado_em
     }
-    CLIENTE {
+    CLIENTES {
         int id PK
         int usuario_id FK
-        string nome
-        string telefone
+        varchar_120 nome
+        varchar_20 telefone
+        varchar_200 endereco
+        timestamp criado_em
     }
-    PRODUTO {
+    PRODUTOS {
         int id PK
         int usuario_id FK
-        string nome
-        decimal preco
+        varchar_120 nome
+        text descricao
+        decimal_10_2 preco
         int quantidade_estoque
+        int estoque_minimo
+        varchar_255 foto_url
     }
-    VENDA {
+    VENDAS {
         int id PK
         int usuario_id FK
         int cliente_id FK
-        string tipo
-        decimal valor_total
-        string status
-    }
-    ITEM_VENDA {
-        int id PK
-        int venda_id FK
         int produto_id FK
         int quantidade
-        decimal preco_unitario
+        decimal_10_2 preco_unitario
+        varchar_10 tipo
+        decimal_10_2 valor_total
+        varchar_15 status
+        timestamp data_venda
     }
-    PAGAMENTO {
+    PAGAMENTOS {
         int id PK
         int venda_id FK
-        decimal valor
+        decimal_10_2 valor
+        timestamp data_pagamento
     }
 ```
-
-O modelo lógico completo (tipos de dados, restrições e chaves) está detalhado no Documento de Software, seção 10.
 
 ## Decisões técnicas
 
