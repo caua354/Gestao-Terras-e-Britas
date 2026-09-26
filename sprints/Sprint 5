@@ -1,82 +1,53 @@
-# Sprint 5
+# Sprint 00 - Planejamento
 
-## Período
+## Contexto
 
-09/10/2026 a 22/10/2026
+A disciplina Projeto Integrador II do UniCEUB adota a metodologia Scrum, com sprints de 2 semanas e entregas versionadas no GitHub Enterprise Campus-CEUB. O projeto SGCC (Sistema de Gestão de Comércio e Cobrança) partiu de uma equipe sem experiência prévia em desenvolvimento de aplicações web completas e sem stack tecnológica definida. Esta sprint de planejamento concentra a organização inicial da equipe, a elaboração dos Artefatos 1 e 2 do Documento de Software e a definição da stack, já com parte do cronograma original da disciplina em atraso.
+
+## Equipe
+
+Luis Britto (líder), João Lucas, Cauã Medeiros e Fernanda Moraes — Projeto Integrador II, sob orientação da Profª Adriana Falcomer Pontes.
+
+## Papéis
+
+- **Luis Britto**: líder da equipe, responsável pelo produto, organização do backlog e ponto focal com a professora.
+- **João Lucas, Cauã Medeiros, Fernanda Moraes**: desenvolvimento, documentação e validação das entregas.
+
+*(Papéis a detalhar/ajustar pela equipe conforme a divisão real de frentes de trabalho.)*
+
+## Cadência escolhida
+
+Sprints de 2 semanas, conforme calendário da disciplina, com Planning no início da sprint, Daily ao longo do ciclo e Review ao final de cada sprint.
+
+## Problema
+
+Pequenos vendedores e comerciantes autônomos controlam vendas, estoque e valores fiados manualmente (cadernos/planilhas) e divulgam produtos enviando fotos individualmente pelo WhatsApp, o que gera erros, perda de tempo e dificuldade de cobrança. Os ERPs disponíveis no mercado são caros e complexos para essa realidade.
 
 ## Objetivo
 
-Entregar a base funcional do painel interno do comerciante: autenticação (RF08), cadastro de produtos (RF01) e alertas de estoque baixo (RF09), sobre a infraestrutura de front-end, back-end e banco de dados criada nesta mesma sprint.
+Encerrar esta sprint com: (1) o Documento de Software (Artefatos 1 e 2) validado pela equipe; (2) a stack tecnológica definida e registrada em ADR; (3) o backlog inicial estruturado em épicos, features e PBIs, pronto para ser migrado ao GitHub Project assim que o acesso for liberado.
 
-## Milestone
+## Riscos
 
-Sprint 5 (GitHub)
+- Atraso em relação ao cronograma original da disciplina (sprints de agosto já vencidas).
+- Curva de aprendizado da equipe com a stack escolhida (React, Node.js/Express, PostgreSQL).
+- Dependência da liberação do acesso institucional ao GitHub para migrar o backlog e abrir as primeiras issues.
 
-## Itens planejados
+## Backlog inicial
 
-- [x] Criar e configurar o projeto React (front-end)
-- [x] Criar e configurar o projeto Node.js/Express (back-end)
-- [x] Criar banco de dados PostgreSQL (Neon) e rodar as migrações iniciais
-- [x] PBI — Login do comerciante (RF08): tela de login, endpoint de autenticação, hash de senha, middleware de proteção de rotas
-- [x] PBI — Cadastro de produtos (RF01): formulário de cadastro, endpoints de criação/listagem, edição, exclusão
-- [x] PBI — Alerta de estoque baixo (RF09): flag de estoque baixo no back-end, componente visual dedicado no painel
-- [ ] Testar fluxo de login em produção (feito apenas em ambiente local até o momento)
-- [ ] Deploy do back-end (Render/Railway) e do front-end (Vercel)
+Organizado em épicos (módulos do sistema):
 
-## Responsáveis
+- **Épico 1 — Gestão de Estoque**: cadastro de produtos, controle de quantidade, alertas de estoque baixo.
+- **Épico 2 — Gestão de Clientes e Fiado**: cadastro de clientes, controle de saldo devedor, geração de extrato de cobrança.
+- **Épico 3 — Catálogo Digital e Integração com WhatsApp**: vitrine de produtos, botão de compra via WhatsApp.
+- **Épico 4 — Autenticação e Acesso**: login do comerciante.
 
-| Pessoa | Frente |
-|---|---|
-| Luis Britto | Infraestrutura, front-end, integração |
-| João Lucas | Front-end (telas) |
-| Cauã Medeiros | Back-end / banco de dados |
-| Fernanda Moraes | Testes e validação |
+O detalhamento em features e PBIs está no Documento de Software SGCC (versão 3), seção 7, e deve ser migrado para issues assim que o GitHub Project estiver disponível.
 
-## Entregas
+## Acordos de trabalho
 
-- Projeto React funcional, com tela de login e painel interno navegável.
-- Projeto Node.js/Express funcional, com autenticação via JWT e hash de senha (bcrypt).
-- Banco de dados PostgreSQL (Neon), com as 6 tabelas do modelo lógico (usuarios, clientes, produtos, vendas, itens_venda, pagamentos).
-- CRUD completo de produtos (criar, listar, editar, excluir), com alerta visual de estoque baixo no painel.
-- Fluxo de login e cadastro de produtos testados manualmente em ambiente local (funcionando).
-
-## Issues concluídas
-
-- #31 — Login do comerciante (RF08) e infraestrutura inicial
-- #32 — Cadastro de produtos (RF01)
-- #34 — Alerta de estoque baixo (RF09)
-- #35, #36, #37, #39, #40, #41, #42, #45, #46, #47, #48, #49, #54, #55, #56 — Tasks individuais correspondentes
-
-## Pull requests aceitos
-
-- `feature/sprint5-6-vendas-clientes` → `main` — *(preencher com o link do PR mesclado)*
-
-## Evidências
-
-- Prints do painel interno, tela de login, cadastro/listagem/edição/exclusão de produtos e alerta de estoque baixo funcionando (anexados na conversa da equipe e nas issues correspondentes).
-
-## Impedimentos
-
-- Um dos usuários criados no Neon teve a senha perdida; foi necessário criar um segundo usuário. Sem impacto no cronograma.
-- Credencial do banco de dados foi exposta acidentalmente durante o desenvolvimento; a senha foi rotacionada duas vezes até ficar definitivamente fora de qualquer registro de texto compartilhado, conforme o `SECURITY.md` do repositório.
-- A primeira branch de trabalho (`feature/31-infraestrutura-e-login`) acumulou commits de várias frentes diferentes (documentação, artefatos, código) sem nunca ter sido mesclada à `main`; o código só chegou à `main` através de uma branch nova (`feature/sprint5-6-vendas-clientes`), que reaproveitou o trabalho via `git stash`.
-- Deploy em produção (Vercel/Render) ainda não foi realizado — sistema testado apenas em ambiente local até o fim desta sprint.
-
-## Retrospectiva
-
-**O que funcionou bem:**
-- A divisão em camadas (front-end, back-end, banco) facilitou revisar e testar cada parte isoladamente.
-- Reaproveitar o padrão de código de uma Task para a próxima (ex.: RF01 servindo de modelo para RF02) acelerou o desenvolvimento.
-
-**O que pode ser melhorado:**
-- Falta de disciplina no uso de branches no início: uma única branch acumulou trabalho de escopos diferentes por várias semanas, dificultando o merge.
-- Deploy em produção foi deixado para depois do previsto; precisa entrar mais cedo na próxima sprint.
-
-**Ações de melhoria:**
-- Reforçar a regra de "1 branch = 1 issue (ou grupo de issues do mesmo escopo)", encerrando/mesclando branches assim que o trabalho correspondente termina, em vez de deixá-las abertas por muito tempo.
-- Priorizar o deploy (Task pendente do Épico 0) logo no início da Sprint 6, antes de novas funcionalidades.
-
-## Próximas ações
-
-- Realizar o deploy do back-end e do front-end e testar a integração em produção.
-- Testar o fluxo de login e o CRUD de produtos formalmente (Fernanda), com evidências registradas.
+- Toda demanda de trabalho passa por uma issue antes de iniciar (sem commit direto na `main`).
+- Pull requests exigem ao menos uma review antes do merge.
+- Commits pequenos, frequentes e com mensagens no padrão definido em `CONTRIBUTING.md`.
+- Comunicação da equipe centralizada em [canal a definir pela equipe — ex.: grupo de WhatsApp/Discord].
+- Relatório da sprint atualizado ao final de cada ciclo, com evidências (issues, PRs, documentos).
