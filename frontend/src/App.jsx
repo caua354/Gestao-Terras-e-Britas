@@ -4,6 +4,7 @@ import Painel from "./pages/Painel";
 import Produtos from "./pages/Produtos";
 import Clientes from "./pages/Clientes";
 import Vendas from "./pages/Vendas";
+import Catalogo from "./pages/Catalogo";
 
 function RotaProtegida({ children }) {
   const token = localStorage.getItem("sgcc_token");
@@ -19,6 +20,8 @@ export default function App() {
         <Route path="/produtos" element={<RotaProtegida><Produtos /></RotaProtegida>} />
         <Route path="/clientes" element={<RotaProtegida><Clientes /></RotaProtegida>} />
         <Route path="/vendas" element={<RotaProtegida><Vendas /></RotaProtegida>} />
+        {/* Rota PÚBLICA — sem RotaProtegida, o cliente final acessa sem login (RF06) */}
+        <Route path="/catalogo/:usuarioId" element={<Catalogo />} />
         <Route path="*" element={<Navigate to="/login" replace />} />
       </Routes>
     </BrowserRouter>
