@@ -1,6 +1,6 @@
 # Arquitetura
 
-Este documento descreve a arquitetura técnica definida para o SGCC (Sistema de Gestão de Comércio e Cobrança), após a definição oficial da stack pela equipe (ver [ADR-0001](decisoes/ADR-0001-stack-tecnologica.md)).
+Este documento descreve a arquitetura técnica definida para o SGCC (Sistema de Gestão de Comércio), após a definição oficial da stack pela equipe (ver [ADR-0001](decisoes/ADR-0001-stack-tecnologica.md)).
 
 ## Contexto técnico
 
