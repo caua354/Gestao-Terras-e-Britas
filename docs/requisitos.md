@@ -4,17 +4,17 @@ Este documento registra os requisitos do projeto SGCC (Sistema de Gestão de Com
 
 ## Visão do produto
 
-O SGCC é uma aplicação web que entrega a pequenos vendedores e comerciantes autônomos um painel simples para controlar estoque, clientes e vendas fiadas, e a seus clientes um catálogo digital público integrado ao WhatsApp para consulta de produtos e início de compra. O resultado acadêmico esperado é a entrega de um software funcional, com front-end, back-end e banco de dados, construído de forma incremental via Scrum. O recorte coberto por este repositório vai do planejamento (Artefato 1) até a entrega do software completo (Artefato 4) e sua apresentação para a comunidade parceira.
+O SGCC é uma aplicação web que entrega a empresa As terraplanagem um painel simples para controlar estoque, clientes e vendas fiadas, e a seus clientes um catálogo digital público integrado ao WhatsApp para consulta de produtos e início de compra. O resultado acadêmico esperado é a entrega de um software funcional, com front-end, back-end e banco de dados, construído de forma incremental via Scrum. O recorte coberto por este repositório vai do planejamento (Artefato 1) até a entrega do software completo (Artefato 4) e sua apresentação para a comunidade parceira.
 
 ## Público-alvo
 
-- **Comerciante (usuário principal)**: pequenos vendedores e comerciantes autônomos do setor privado (mercearias, lojas de bairro, revendedores, ambulantes) que hoje usam cadernos ou planilhas e vendem parte de sua produção/estoque fiado.
-- **Cliente final (usuário secundário)**: cliente do comerciante, que acessa o catálogo digital público sem necessidade de login para visualizar produtos e iniciar uma compra via WhatsApp.
+- **Comerciante (usuário principal)**: Dono da empresa As terraplanagem 
+- **Cliente final (usuário secundário)**: cliente do comerciante, que acessa o catálogo digital público sem necessidade de login para visualizar produtos e selecionar um serviço via WhatsApp.
 - **Professora e comitê avaliador**: acompanham o projeto pelas evidências registradas neste repositório (issues, pull requests, relatórios de sprint, documentos).
 
 ## Problema
 
-Pequenos vendedores e comerciantes autônomos sofrem com o descontrole financeiro ao gerenciar vendas, estoque e fiados em cadernos ou planilhas. Além disso, perdem tempo enviando fotos de produtos individualmente no WhatsApp a cada cliente interessado, e os sistemas comerciais do mercado (ERPs) são caros e complexos demais para a realidade e o orçamento desse público.
+Vendedores e comerciantes autônomos sofrem com o descontrole financeiro ao gerenciar vendas, estoque e fiados em cadernos ou planilhas. Além disso, perdem tempo enviando fotos de produtos individualmente no WhatsApp a cada cliente interessado, e os sistemas comerciais do mercado (ERPs) são caros e complexos demais para a realidade e o orçamento desse público.
 
 ## Objetivos
 
