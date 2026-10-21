@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { login } from "../services/auth";
 
-// Task: Criar tela de login (front-end)
 export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -33,82 +32,32 @@ export default function Login() {
   }
 
   return (
-    <div style={estilos.container}>
-      <form onSubmit={handleSubmit} style={estilos.form}>
-        <h1 style={estilos.titulo}>SGCC</h1>
-        <p style={estilos.subtitulo}>Entrar no painel do comerciante</p>
+    <div className="auth-pagina">
+      <form onSubmit={handleSubmit} className="card auth-card">
+        <h1>SGCC</h1>
+        <p className="subtitulo">Entre no painel do comerciante</p>
 
-        <label style={estilos.label}>
-          E-mail
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            style={estilos.input}
-            autoComplete="username"
-          />
-        </label>
+        <div style={{ display: "grid", gap: "14px", marginBottom: "14px" }}>
+          <label className="campo">
+            E-mail
+            <input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
+          </label>
+          <label className="campo">
+            Senha
+            <input type="password" className="input" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" />
+          </label>
+        </div>
 
-        <label style={estilos.label}>
-          Senha
-          <input
-            type="password"
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-            style={estilos.input}
-            autoComplete="current-password"
-          />
-        </label>
+        {erro && <div className="msg-erro">{erro}</div>}
 
-        {erro && <p style={estilos.erro}>{erro}</p>}
-
-        <button type="submit" disabled={carregando} style={estilos.botao}>
+        <button type="submit" className="btn btn-primario btn-bloco" disabled={carregando}>
           {carregando ? "Entrando..." : "Entrar"}
         </button>
+
+        <p className="auth-rodape">
+          Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
+        </p>
       </form>
     </div>
   );
 }
-
-const estilos = {
-  container: {
-    minHeight: "100vh",
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#f4f6f8",
-    padding: "16px"
-  },
-  form: {
-    backgroundColor: "#fff",
-    padding: "32px",
-    borderRadius: "8px",
-    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-    width: "100%",
-    maxWidth: "360px"
-  },
-  titulo: { margin: 0, fontSize: "28px", color: "#1F4E5F" },
-  subtitulo: { marginTop: "4px", marginBottom: "24px", color: "#555" },
-  label: { display: "block", marginBottom: "16px", fontSize: "14px", color: "#333" },
-  input: {
-    display: "block",
-    width: "100%",
-    padding: "10px",
-    marginTop: "6px",
-    border: "1px solid #ccc",
-    borderRadius: "4px",
-    fontSize: "16px",
-    boxSizing: "border-box"
-  },
-  botao: {
-    width: "100%",
-    padding: "12px",
-    backgroundColor: "#1F4E5F",
-    color: "#fff",
-    border: "none",
-    borderRadius: "4px",
-    fontSize: "16px",
-    cursor: "pointer"
-  },
-  erro: { color: "#C0392B", fontSize: "14px", marginBottom: "12px" }
-};

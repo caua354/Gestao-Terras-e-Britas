@@ -1,37 +1,16 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { api } from "./api";
 
-function getToken() {
-  return localStorage.getItem("sgcc_token");
-}
-function authHeaders() {
-  return { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` };
-}
-
-export async function listarVendas() {
-  const resposta = await fetch(`${API_URL}/vendas`, { headers: authHeaders() });
-  const dados = await resposta.json();
-  if (!resposta.ok) throw new Error(dados.erro || "Erro ao listar vendas.");
-  return dados;
-}
-
-export async function criarVenda(venda) {
-  const resposta = await fetch(`${API_URL}/vendas`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify(venda)
+// filtros opcionais: { cliente_id, tipo, status, de, ate }
+export function listarVendas(filtros = {}) {
+  const params = new URLSearchParams();
+  Object.entries(filtros).forEach(([chave, valor]) => {
+    if (valor !== undefined && valor !== null && valor !== "") params.append(chave, valor);
   });
-  const dados = await resposta.json();
-  if (!resposta.ok) throw new Error(dados.erro || "Erro ao registrar venda.");
-  return dados;
+  const consulta = params.toString();
+  return api(`/vendas${consulta ? `?${consulta}` : ""}`);
 }
 
-export async function registrarPagamento(vendaId, valor) {
-  const resposta = await fetch(`${API_URL}/pagamentos`, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify({ venda_id: vendaId, valor })
-  });
-  const dados = await resposta.json();
-  if (!resposta.ok) throw new Error(dados.erro || "Erro ao registrar pagamento.");
-  return dados;
-}
+export const criarVenda = (venda) => api("/vendas", { metodo: "POST", corpo: venda });
+
+export const registrarPagamento = (vendaId, valor) =>
+  api("/pagamentos", { metodo: "POST", corpo: { venda_id: vendaId, valor } });

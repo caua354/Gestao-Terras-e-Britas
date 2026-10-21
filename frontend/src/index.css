@@ -1,0 +1,198 @@
+:root {
+  --cor-primaria: #1f4e5f;
+  --cor-primaria-escura: #163a47;
+  --cor-whatsapp: #25d366;
+  --cor-fundo: #f4f6f8;
+  --cor-card: #ffffff;
+  --cor-texto: #1f2933;
+  --cor-texto-suave: #5f6c7b;
+  --cor-borda: #dde3ea;
+  --cor-erro: #c0392b;
+  --cor-aviso: #e67e22;
+  --raio: 8px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  line-height: 1.45;
+}
+
+h1 { font-size: 1.6rem; margin: 0 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 12px; }
+h3 { font-size: 1rem; margin: 16px 0 8px; }
+a { color: var(--cor-primaria); }
+
+/* ---------- Navegação ---------- */
+.navbar {
+  background: var(--cor-primaria);
+  color: #fff;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.navbar .marca { font-weight: 700; font-size: 1.1rem; padding: 14px 0; margin-right: 12px; }
+.navbar a {
+  color: #fff;
+  text-decoration: none;
+  padding: 14px 10px;
+  opacity: 0.8;
+  border-bottom: 3px solid transparent;
+}
+.navbar a:hover { opacity: 1; }
+.navbar a.ativo { opacity: 1; border-bottom-color: var(--cor-whatsapp); }
+.navbar .sair {
+  margin-left: auto;
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.5);
+}
+.navbar .sair:hover { background: rgba(255, 255, 255, 0.12); }
+
+/* ---------- Layout ---------- */
+.container { max-width: 980px; margin: 0 auto; padding: 24px 16px; }
+.card {
+  background: var(--cor-card);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.subtitulo { color: var(--cor-texto-suave); margin: 0 0 20px; }
+.vazio { color: var(--cor-texto-suave); text-align: center; padding: 24px 0; }
+.atalhos { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.atalho {
+  display: block;
+  padding: 18px;
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  background: #fff;
+  text-decoration: none;
+  color: var(--cor-texto);
+}
+a.atalho:hover { border-color: var(--cor-primaria); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+.atalho strong { display: block; color: var(--cor-primaria); margin-bottom: 4px; }
+.atalho span { color: var(--cor-texto-suave); font-size: 0.9rem; }
+
+/* ---------- Formulários ---------- */
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 14px; }
+label.campo { display: block; font-size: 0.9rem; font-weight: 600; }
+.dica { font-weight: 400; color: var(--cor-texto-suave); font-size: 0.82rem; }
+.input {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  font-size: 1rem;
+  background: #fff;
+  color: var(--cor-texto);
+  font-family: inherit;
+}
+.input:focus { outline: 2px solid var(--cor-primaria); border-color: transparent; }
+textarea.input { resize: vertical; min-height: 120px; }
+
+/* ---------- Botões ---------- */
+.btn {
+  display: inline-block;
+  padding: 10px 16px;
+  border: 1px solid var(--cor-borda);
+  background: #fff;
+  color: var(--cor-texto);
+  border-radius: 6px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  font-family: inherit;
+  text-decoration: none;
+  text-align: center;
+}
+.btn:hover { background: #eef2f5; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primario { background: var(--cor-primaria); border-color: var(--cor-primaria); color: #fff; }
+.btn-primario:hover { background: var(--cor-primaria-escura); }
+.btn-perigo { color: var(--cor-erro); border-color: #e6b0aa; }
+.btn-perigo:hover { background: #fdedec; }
+.btn-whatsapp { background: var(--cor-whatsapp); border-color: var(--cor-whatsapp); color: #fff; font-weight: 600; }
+.btn-whatsapp:hover { background: #1fb457; }
+.btn-pequeno { padding: 6px 10px; font-size: 0.85rem; }
+.btn-bloco { width: 100%; }
+.acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* ---------- Tabelas ---------- */
+.tabela-wrap { overflow-x: auto; }
+.tabela { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.tabela th {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 2px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+.tabela td { padding: 10px 8px; border-bottom: 1px solid var(--cor-borda); vertical-align: top; }
+.lista-itens { margin: 0; padding-left: 16px; color: var(--cor-texto-suave); font-size: 0.88rem; }
+
+/* ---------- Avisos e selos ---------- */
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; }
+.badge-ok { background: #d5f5e3; color: #1e8449; }
+.badge-aviso { background: #fdebd0; color: #a04000; }
+.badge-erro { background: #fadbd8; color: var(--cor-erro); }
+.badge-neutro { background: #eaeded; color: #444; }
+.msg-erro { background: #fdedec; color: var(--cor-erro); border: 1px solid #f5b7b1; padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; }
+.msg-sucesso { background: #e9f7ef; color: #1e8449; border: 1px solid #a9dfbf; padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; }
+.alerta-estoque { background: #fef5e7; border: 1px solid var(--cor-aviso); border-radius: var(--raio); padding: 14px 16px; margin-bottom: 20px; }
+.alerta-estoque ul { margin: 8px 0 0; padding-left: 20px; }
+.caixa-link { background: #eaf2f8; border-radius: var(--raio); padding: 14px; margin-bottom: 20px; }
+.caixa-link code { display: block; margin: 8px 0; word-break: break-all; }
+
+/* ---------- Login / Cadastro ---------- */
+.auth-pagina { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.auth-card { width: 100%; max-width: 420px; }
+.auth-card h1 { color: var(--cor-primaria); }
+.auth-rodape { margin-top: 16px; text-align: center; font-size: 0.92rem; }
+
+/* ---------- Vendas ---------- */
+.linha-item { display: grid; grid-template-columns: 3fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+.total-venda { font-size: 1.1rem; margin: 14px 0; }
+
+/* ---------- Catálogo público ---------- */
+.catalogo-topo { background: var(--cor-primaria); color: #fff; padding: 22px 16px; text-align: center; }
+.catalogo-topo h1 { margin: 0; }
+.catalogo-topo p { margin: 4px 0 0; opacity: 0.85; }
+.catalogo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+.produto-card { background: #fff; border: 1px solid var(--cor-borda); border-radius: var(--raio); overflow: hidden; display: flex; flex-direction: column; }
+.produto-foto { width: 100%; height: 150px; object-fit: cover; background: #eef2f5; display: block; }
+.produto-sem-foto { display: flex; align-items: center; justify-content: center; color: var(--cor-texto-suave); font-size: 0.85rem; }
+.produto-corpo { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+.produto-nome { font-weight: 600; }
+.produto-desc { color: var(--cor-texto-suave); font-size: 0.88rem; margin: 0; }
+.produto-preco { color: var(--cor-primaria); font-weight: 700; font-size: 1.05rem; }
+.qtd { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 8px; }
+.qtd-controle { display: flex; align-items: center; gap: 12px; }
+.qtd-controle button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--cor-borda); background: #fff; font-size: 1.1rem; cursor: pointer; }
+.qtd-controle button:hover { background: #eef2f5; }
+.barra-carrinho {
+  position: sticky;
+  bottom: 0;
+  background: #fff;
+  border-top: 1px solid var(--cor-borda);
+  padding: 14px 16px;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.07);
+}
+.barra-carrinho-interno { max-width: 980px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .linha-item { grid-template-columns: 1fr 80px auto; }
+  .navbar a { padding: 12px 6px; font-size: 0.92rem; }
+  .container { padding: 16px 12px; }
+  .barra-carrinho-interno { flex-direction: column; align-items: stretch; }
+}

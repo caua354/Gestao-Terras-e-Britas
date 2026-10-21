@@ -1,21 +1,26 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import Layout from "../components/Layout";
 import { listarClientes, criarCliente, obterExtrato } from "../services/clientes";
-import { registrarPagamento } from "../services/vendas";
+import { listarVendas, registrarPagamento } from "../services/vendas";
+import { moeda, data, linkWhatsApp, copiarTexto } from "../utils/formatar";
+
+const FORM_VAZIO = { nome: "", telefone: "", endereco: "" };
+
+function restante(venda) {
+  return Number(venda.valor_total) - Number(venda.total_pago);
+}
 
 export default function Clientes() {
   const [clientes, setClientes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
-  const [mensagem, setMensagem] = useState("");
-
-  const [nome, setNome] = useState("");
-  const [telefone, setTelefone] = useState("");
-  const [endereco, setEndereco] = useState("");
+  const [sucesso, setSucesso] = useState("");
+  const [form, setForm] = useState(FORM_VAZIO);
+  const [extrato, setExtrato] = useState(null); // { cliente, texto }
+  const [pagamento, setPagamento] = useState(null); // { cliente, vendas, vendaId, valor, carregando }
 
   async function carregarClientes() {
-    setCarregando(true);
     try {
       setClientes(await listarClientes());
     } catch (err) {
@@ -29,21 +34,25 @@ export default function Clientes() {
     carregarClientes();
   }, []);
 
+  function atualizar(campo, valor) {
+    setForm({ ...form, [campo]: valor });
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setErro("");
+    setSucesso("");
 
-    if (!nome || !telefone) {
+    if (!form.nome || !form.telefone) {
       setErro("Nome e telefone são obrigatórios.");
       return;
     }
 
     setEnviando(true);
     try {
-      await criarCliente({ nome, telefone, endereco: endereco || null });
-      setNome("");
-      setTelefone("");
-      setEndereco("");
+      await criarCliente({ nome: form.nome, telefone: form.telefone, endereco: form.endereco || null });
+      setForm(FORM_VAZIO);
+      setSucesso("Cliente cadastrado.");
       await carregarClientes();
     } catch (err) {
       setErro(err.message);
@@ -52,30 +61,63 @@ export default function Clientes() {
     }
   }
 
-  async function handleExtrato(clienteId) {
+  // RF05 — gera o extrato de cobrança do cliente
+  async function handleExtrato(cliente) {
     setErro("");
-    setMensagem("");
+    setSucesso("");
+    setPagamento(null);
     try {
-      const texto = await obterExtrato(clienteId);
-      await navigator.clipboard.writeText(texto);
-      setMensagem("Extrato copiado! Cole no WhatsApp para enviar ao cliente.");
+      const resposta = await obterExtrato(cliente.id);
+      setExtrato({ cliente, texto: resposta.texto });
     } catch (err) {
       setErro(err.message);
     }
   }
 
-  async function handlePagamento(vendaExemploId, clienteNome) {
-    // Simplificação para MVP: pede o ID da venda e o valor pago via prompt.
-    // Uma versão futura pode trazer a lista de vendas em aberto do cliente para escolher.
-    const vendaId = prompt(`Registrar pagamento de ${clienteNome} — informe o ID da venda:`);
-    if (!vendaId) return;
-    const valor = prompt("Valor pago (R$):");
-    if (!valor) return;
+  async function handleCopiarExtrato() {
+    const ok = await copiarTexto(extrato.texto);
+    setSucesso(ok ? "Extrato copiado! Cole no WhatsApp para enviar." : "");
+    if (!ok) setErro("Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.");
+  }
 
+  // RF04 — abre o painel de pagamento com as vendas fiadas em aberto do cliente
+  async function abrirPagamento(cliente) {
     setErro("");
+    setSucesso("");
+    setExtrato(null);
+    setPagamento({ cliente, vendas: [], vendaId: "", valor: "", carregando: true });
     try {
-      await registrarPagamento(Number(vendaId), Number(valor));
-      setMensagem("Pagamento registrado com sucesso.");
+      const vendas = await listarVendas({ cliente_id: cliente.id, tipo: "fiado", status: "aberto" });
+      const primeira = vendas[0];
+      setPagamento({
+        cliente,
+        vendas,
+        vendaId: primeira ? String(primeira.id) : "",
+        valor: primeira ? restante(primeira).toFixed(2) : "",
+        carregando: false
+      });
+    } catch (err) {
+      setPagamento(null);
+      setErro(err.message);
+    }
+  }
+
+  function escolherVenda(vendaId) {
+    const venda = pagamento.vendas.find((v) => String(v.id) === vendaId);
+    setPagamento({ ...pagamento, vendaId, valor: venda ? restante(venda).toFixed(2) : "" });
+  }
+
+  async function confirmarPagamento(e) {
+    e.preventDefault();
+    setErro("");
+    if (!pagamento.vendaId || !(Number(pagamento.valor) > 0)) {
+      setErro("Escolha a venda e informe um valor maior que zero.");
+      return;
+    }
+    try {
+      await registrarPagamento(Number(pagamento.vendaId), Number(pagamento.valor));
+      setSucesso("Pagamento registrado.");
+      setPagamento(null);
       await carregarClientes();
     } catch (err) {
       setErro(err.message);
@@ -83,76 +125,135 @@ export default function Clientes() {
   }
 
   return (
-    <div style={{ padding: "32px", maxWidth: "800px" }}>
-      <Link to="/painel">&larr; Voltar ao painel</Link>
+    <Layout>
       <h1>Clientes</h1>
+      <p className="subtitulo">Cadastro, saldo devedor e cobrança</p>
 
-      <form onSubmit={handleSubmit} style={{ marginBottom: "32px" }}>
-        <div style={{ display: "grid", gap: "12px", marginBottom: "12px" }}>
-          <label>
+      <form onSubmit={handleSubmit} className="card">
+        <h2>Novo cliente</h2>
+        <div className="form-grid">
+          <label className="campo">
             Nome *
-            <input value={nome} onChange={(e) => setNome(e.target.value)} style={estiloInput} />
+            <input className="input" value={form.nome} onChange={(e) => atualizar("nome", e.target.value)} />
           </label>
-          <label>
-            Telefone *
-            <input value={telefone} onChange={(e) => setTelefone(e.target.value)} style={estiloInput} placeholder="(61) 99999-9999" />
+          <label className="campo">
+            Telefone / WhatsApp *
+            <input className="input" value={form.telefone} onChange={(e) => atualizar("telefone", e.target.value)} placeholder="(61) 99999-9999" />
           </label>
-          <label>
-            Endereço (opcional)
-            <input value={endereco} onChange={(e) => setEndereco(e.target.value)} style={estiloInput} />
+          <label className="campo">
+            Endereço <span className="dica">— opcional</span>
+            <input className="input" value={form.endereco} onChange={(e) => atualizar("endereco", e.target.value)} />
           </label>
         </div>
 
-        {erro && <p style={{ color: "#C0392B" }}>{erro}</p>}
-        {mensagem && <p style={{ color: "#27632a" }}>{mensagem}</p>}
+        {erro && <div className="msg-erro">{erro}</div>}
+        {sucesso && <div className="msg-sucesso">{sucesso}</div>}
 
-        <button type="submit" disabled={enviando}>
+        <button type="submit" className="btn btn-primario" disabled={enviando}>
           {enviando ? "Salvando..." : "Cadastrar cliente"}
         </button>
       </form>
 
-      <h2>Clientes cadastrados</h2>
-      {carregando ? (
-        <p>Carregando...</p>
-      ) : clientes.length === 0 ? (
-        <p>Nenhum cliente cadastrado ainda.</p>
-      ) : (
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr>
-              <th style={estiloTh}>Nome</th>
-              <th style={estiloTh}>Telefone</th>
-              <th style={estiloTh}>Saldo devedor</th>
-              <th style={estiloTh}>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {clientes.map((c) => (
-              <tr key={c.id}>
-                <td style={estiloTd}>{c.nome}</td>
-                <td style={estiloTd}>{c.telefone}</td>
-                <td style={estiloTd}>
-                  {Number(c.saldo_devedor) > 0 ? (
-                    <span style={{ color: "#C0392B", fontWeight: "bold" }}>
-                      R$ {Number(c.saldo_devedor).toFixed(2)}
-                    </span>
-                  ) : (
-                    "Em dia"
-                  )}
-                </td>
-                <td style={estiloTd}>
-                  <button onClick={() => handleExtrato(c.id)}>Gerar extrato</button>{" "}
-                  <button onClick={() => handlePagamento(null, c.nome)}>Registrar pagamento</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      {extrato && (
+        <div className="card">
+          <h2>Extrato de {extrato.cliente.nome}</h2>
+          <textarea className="input" readOnly value={extrato.texto} rows={8} />
+          <div className="acoes" style={{ marginTop: "12px" }}>
+            <button className="btn btn-primario" onClick={handleCopiarExtrato}>Copiar texto</button>
+            <a className="btn btn-whatsapp" href={linkWhatsApp(extrato.cliente.telefone, extrato.texto)} target="_blank" rel="noreferrer">
+              Enviar pelo WhatsApp
+            </a>
+            <button className="btn" onClick={() => setExtrato(null)}>Fechar</button>
+          </div>
+        </div>
       )}
-    </div>
+
+      {pagamento && (
+        <form onSubmit={confirmarPagamento} className="card">
+          <h2>Registrar pagamento — {pagamento.cliente.nome}</h2>
+          {pagamento.carregando ? (
+            <p className="vazio">Carregando vendas em aberto...</p>
+          ) : pagamento.vendas.length === 0 ? (
+            <>
+              <p className="vazio">Este cliente não tem vendas fiadas em aberto.</p>
+              <button type="button" className="btn" onClick={() => setPagamento(null)}>Fechar</button>
+            </>
+          ) : (
+            <>
+              <div className="form-grid">
+                <label className="campo">
+                  Venda
+                  <select className="input" value={pagamento.vendaId} onChange={(e) => escolherVenda(e.target.value)}>
+                    {pagamento.vendas.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        Venda #{v.id} de {data(v.data_venda)} — restam {moeda(restante(v))}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="campo">
+                  Valor pago (R$)
+                  <input
+                    className="input"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={pagamento.valor}
+                    onChange={(e) => setPagamento({ ...pagamento, valor: e.target.value })}
+                  />
+                </label>
+              </div>
+              <div className="acoes">
+                <button type="submit" className="btn btn-primario">Confirmar pagamento</button>
+                <button type="button" className="btn" onClick={() => setPagamento(null)}>Cancelar</button>
+              </div>
+            </>
+          )}
+        </form>
+      )}
+
+      <div className="card">
+        <h2>Clientes cadastrados</h2>
+        {carregando ? (
+          <p className="vazio">Carregando...</p>
+        ) : clientes.length === 0 ? (
+          <p className="vazio">Nenhum cliente cadastrado ainda.</p>
+        ) : (
+          <div className="tabela-wrap">
+            <table className="tabela">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Telefone</th>
+                  <th>Saldo devedor</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {clientes.map((c) => (
+                  <tr key={c.id}>
+                    <td>{c.nome}</td>
+                    <td>{c.telefone}</td>
+                    <td>
+                      {Number(c.saldo_devedor) > 0 ? (
+                        <span className="badge badge-erro">{moeda(c.saldo_devedor)}</span>
+                      ) : (
+                        <span className="badge badge-ok">Em dia</span>
+                      )}
+                    </td>
+                    <td>
+                      <div className="acoes">
+                        <button className="btn btn-pequeno" onClick={() => handleExtrato(c)}>Gerar extrato</button>
+                        <button className="btn btn-pequeno" onClick={() => abrirPagamento(c)}>Registrar pagamento</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </Layout>
   );
 }
-
-const estiloInput = { display: "block", width: "100%", padding: "8px", marginTop: "4px", border: "1px solid #ccc", borderRadius: "4px", boxSizing: "border-box" };
-const estiloTh = { textAlign: "left", borderBottom: "2px solid #ddd", padding: "8px" };
-const estiloTd = { borderBottom: "1px solid #eee", padding: "8px" };

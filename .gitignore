@@ -41,3 +41,7 @@ temp/
 *.pem
 *.p12
 *.pfx
+
+node_modules/
+.env
+dist/

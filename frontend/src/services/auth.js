@@ -1,17 +1,14 @@
-const API_URL = import.meta.env.VITE_API_URL;
+import { api } from "./api";
 
-export async function login(email, senha) {
-  const resposta = await fetch(`${API_URL}/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, senha })
-  });
+export function login(email, senha) {
+  return api("/login", { metodo: "POST", corpo: { email, senha }, publico: true }); // { token, nome }
+}
 
-  const dados = await resposta.json();
+export function cadastrar(dados) {
+  return api("/cadastro", { metodo: "POST", corpo: dados, publico: true });
+}
 
-  if (!resposta.ok) {
-    throw new Error(dados.erro || "Erro ao fazer login.");
-  }
-
-  return dados; // { token, nome }
+export async function obterMeuId() {
+  const dados = await api("/me");
+  return dados.usuarioId;
 }

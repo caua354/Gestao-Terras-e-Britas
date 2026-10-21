@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
+import Layout from "../components/Layout";
 import AlertaEstoque from "../components/AlertaEstoque";
-import { obterMeuId } from "../services/catalogo";
+import { obterMeuId } from "../services/auth";
+import { copiarTexto } from "../utils/formatar";
 
 export default function Painel() {
-  const navigate = useNavigate();
   const nome = localStorage.getItem("sgcc_nome");
   const [linkCatalogo, setLinkCatalogo] = useState("");
   const [copiado, setCopiado] = useState(false);
@@ -15,40 +16,44 @@ export default function Painel() {
       .catch(() => {});
   }, []);
 
-  function sair() {
-    localStorage.removeItem("sgcc_token");
-    localStorage.removeItem("sgcc_nome");
-    navigate("/login");
-  }
-
   async function copiarLink() {
-    await navigator.clipboard.writeText(linkCatalogo);
+    const ok = await copiarTexto(linkCatalogo);
+    if (!ok) {
+      window.prompt("Copie o link abaixo:", linkCatalogo);
+      return;
+    }
     setCopiado(true);
     setTimeout(() => setCopiado(false), 2000);
   }
 
   return (
-    <div style={{ padding: "32px" }}>
-      <h1>Painel interno</h1>
-      <p>Bem-vindo(a), {nome}!</p>
+    <Layout>
+      <h1>Olá, {nome}!</h1>
+      <p className="subtitulo">Resumo do seu comércio</p>
 
       <AlertaEstoque />
 
       {linkCatalogo && (
-        <div style={{ backgroundColor: "#EAF2F8", padding: "12px", borderRadius: "6px", marginBottom: "24px" }}>
-          <p style={{ margin: "0 0 8px" }}>Link do seu catálogo digital (compartilhe com os clientes):</p>
-          <code style={{ display: "block", marginBottom: "8px", wordBreak: "break-all" }}>{linkCatalogo}</code>
-          <button onClick={copiarLink}>{copiado ? "Copiado!" : "Copiar link"}</button>
+        <div className="caixa-link">
+          <strong>Seu catálogo digital</strong> — compartilhe este link com seus clientes:
+          <code>{linkCatalogo}</code>
+          <div className="acoes">
+            <button className="btn btn-primario btn-pequeno" onClick={copiarLink}>
+              {copiado ? "Copiado!" : "Copiar link"}
+            </button>
+            <a className="btn btn-pequeno" href={linkCatalogo} target="_blank" rel="noreferrer">
+              Abrir catálogo
+            </a>
+          </div>
         </div>
       )}
 
-      <nav style={{ marginBottom: "24px", display: "flex", gap: "16px" }}>
-        <Link to="/produtos">Produtos</Link>
-        <Link to="/clientes">Clientes</Link>
-        <Link to="/vendas">Vendas</Link>
-      </nav>
-
-      <button onClick={sair}>Sair</button>
-    </div>
+      <div className="atalhos">
+        <Link to="/produtos" className="atalho"><strong>Produtos</strong><span>Cadastre e controle o estoque</span></Link>
+        <Link to="/clientes" className="atalho"><strong>Clientes</strong><span>Saldo devedor e cobrança</span></Link>
+        <Link to="/vendas" className="atalho"><strong>Vendas</strong><span>Registre vendas à vista ou fiadas</span></Link>
+        <Link to="/historico" className="atalho"><strong>Histórico</strong><span>Consulte vendas por cliente e período</span></Link>
+      </div>
+    </Layout>
   );
 }
