@@ -334,7 +334,7 @@ classDiagram
         +datetime dataPagamento
     }
 
-    Usuario "1" --> "1" Cliente : cadastra
+    Usuario "1" --> "n" Cliente : cadastra
     Usuario "1" --> "n" Produto : possui
     Usuario "1" --> "n" Venda : gerencia
     Cliente "1" --> "n" Venda : realiza
