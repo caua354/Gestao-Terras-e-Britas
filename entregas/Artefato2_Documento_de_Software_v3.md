@@ -41,11 +41,7 @@ Esse contexto define o que o sistema precisa controlar:
 - **Vendas a prazo**, em que o cliente (obra, construtora ou pessoa física) recebe o material ou serviço e paga depois, de uma vez ou em pagamentos parciais.
 - **Vitrine pública** para o cliente final conhecer os materiais, serviços e máquinas e iniciar o atendimento pelo WhatsApp.
 
-Nesta versão, o termo **venda a prazo** substitui a nomenclatura anterior em todo o documento, inclusive no modelo de dados.
-
 ## 2. Requisitos atualizados e refinados
-
-Os requisitos foram revisados a partir da Versão 1, com a inclusão de critérios de aceite, regras de negócio e a adaptação ao contexto da AS Terraplanagem. A vinculação às issues no repositório institucional está registrada em `docs/requisitos.md`.
 
 ### 2.1 Requisitos funcionais (RF)
 
@@ -104,11 +100,39 @@ A modelagem foi estruturada em dois níveis: o **Modelo Conceitual (DER)**, que 
 | `pagamentos.forma_pagamento` | Registrar como o cliente pagou (Pix, dinheiro, transferência ou cartão). |
 | `clientes.cpf_cnpj` (opcional) | Clientes de obra costumam ser empresas. |
 
-Essas mudanças são propostas de refinamento e devem ser validadas com a AS Terraplanagem (seção 7).
 
 ### 3.2 Modelo Conceitual (DER)
 
-![Modelo Conceitual (DER) do SGCC com cardinalidades (mín,máx)](img/der.png)
+```mermaid
+flowchart LR
+    USU(["USUÁRIO<br/>(comerciante)"])
+    CLI(["CLIENTE"])
+    PRO(["PRODUTO"])
+    VEN(["VENDA"])
+    ITE(["ITEM_VENDA"])
+    PAG(["PAGAMENTO"])
+
+    r1{"cadastra"}
+    r2{"possui"}
+    r3{"gerencia"}
+    r4{"realiza"}
+    r5{"contém"}
+    r6{"compõe"}
+    r7{"recebe"}
+
+    USU ---|"(0,n)"| r1 ---|"(1,1)"| CLI
+    USU ---|"(0,n)"| r2 ---|"(1,1)"| PRO
+    USU ---|"(0,n)"| r3 ---|"(1,1)"| VEN
+    CLI ---|"(0,n)"| r4 ---|"(1,1)"| VEN
+    VEN ---|"(1,n)"| r5 ---|"(1,1)"| ITE
+    PRO ---|"(0,n)"| r6 ---|"(1,1)"| ITE
+    VEN ---|"(0,n)"| r7 ---|"(1,1)"| PAG
+
+    classDef ent fill:#DCEBFA,stroke:#2F5D8C,color:#000
+    classDef rel fill:#FFF3C4,stroke:#9A7B00,color:#000
+    class USU,CLI,PRO,VEN,ITE,PAG ent
+    class r1,r2,r3,r4,r5,r6,r7 rel
+```
 
 A notação usa cardinalidade (mínimo,máximo) junto a cada entidade: por exemplo, (0,n) em USUÁRIO significa que um usuário pode ter nenhum ou vários clientes, e (1,1) em CLIENTE significa que cada cliente pertence a exatamente um usuário.
 
@@ -192,105 +216,6 @@ Um **USUÁRIO** (comerciante) cadastra vários **CLIENTES**, possui vários iten
 | forma_pagamento | VARCHAR(15) | CHECK IN ('pix','dinheiro','transferencia','cartao') |
 | data_pagamento | TIMESTAMP | DEFAULT now() |
 
-### 3.4 Script DDL sugerido (PostgreSQL)
-
-```sql
-CREATE TABLE usuarios (
-    id          SERIAL PRIMARY KEY,
-    nome        VARCHAR(120) NOT NULL,
-    email       VARCHAR(150) UNIQUE NOT NULL,
-    senha_hash  VARCHAR(255) NOT NULL,
-    telefone    VARCHAR(20),
-    criado_em   TIMESTAMP DEFAULT now()
-);
-
-CREATE TABLE clientes (
-    id          SERIAL PRIMARY KEY,
-    usuario_id  INTEGER NOT NULL REFERENCES usuarios(id),
-    nome        VARCHAR(120) NOT NULL,
-    cpf_cnpj    VARCHAR(18),
-    telefone    VARCHAR(20) NOT NULL,
-    endereco    VARCHAR(200),
-    criado_em   TIMESTAMP DEFAULT now()
-);
-
-CREATE TABLE produtos (
-    id                  SERIAL PRIMARY KEY,
-    usuario_id          INTEGER NOT NULL REFERENCES usuarios(id),
-    nome                VARCHAR(120) NOT NULL,
-    descricao           TEXT,
-    tipo                VARCHAR(10) NOT NULL
-                        CHECK (tipo IN ('material','servico','locacao')),
-    unidade             VARCHAR(10) NOT NULL
-                        CHECK (unidade IN ('m3','carga','hora','diaria','servico')),
-    preco               DECIMAL(10,2) NOT NULL CHECK (preco >= 0),
-    controla_estoque    BOOLEAN NOT NULL DEFAULT TRUE,
-    quantidade_estoque  DECIMAL(10,2) DEFAULT 0,
-    estoque_minimo      DECIMAL(10,2) DEFAULT 5,
-    foto_url            VARCHAR(255),
-    ativo               BOOLEAN NOT NULL DEFAULT TRUE
-);
-
-CREATE TABLE vendas (
-    id               SERIAL PRIMARY KEY,
-    usuario_id       INTEGER NOT NULL REFERENCES usuarios(id),
-    cliente_id       INTEGER NOT NULL REFERENCES clientes(id),
-    tipo             VARCHAR(10) NOT NULL CHECK (tipo IN ('a_vista','a_prazo')),
-    valor_total      DECIMAL(10,2) NOT NULL,
-    status           VARCHAR(15) NOT NULL DEFAULT 'aberta'
-                     CHECK (status IN ('aberta','parcial','quitada','cancelada')),
-    data_vencimento  DATE,
-    local_entrega    VARCHAR(200),
-    observacao       TEXT,
-    data_venda       TIMESTAMP DEFAULT now()
-);
-
-CREATE TABLE itens_venda (
-    id              SERIAL PRIMARY KEY,
-    venda_id        INTEGER NOT NULL REFERENCES vendas(id),
-    produto_id      INTEGER NOT NULL REFERENCES produtos(id),
-    quantidade      DECIMAL(10,2) NOT NULL CHECK (quantidade > 0),
-    preco_unitario  DECIMAL(10,2) NOT NULL,
-    subtotal        DECIMAL(10,2) NOT NULL
-);
-
-CREATE TABLE pagamentos (
-    id               SERIAL PRIMARY KEY,
-    venda_id         INTEGER NOT NULL REFERENCES vendas(id),
-    valor            DECIMAL(10,2) NOT NULL CHECK (valor > 0),
-    forma_pagamento  VARCHAR(15)
-                     CHECK (forma_pagamento IN ('pix','dinheiro','transferencia','cartao')),
-    data_pagamento   TIMESTAMP DEFAULT now()
-);
-
-CREATE INDEX idx_clientes_usuario ON clientes(usuario_id);
-CREATE INDEX idx_vendas_cliente   ON vendas(cliente_id);
-CREATE INDEX idx_itens_venda      ON itens_venda(venda_id);
-CREATE INDEX idx_pagamentos_venda ON pagamentos(venda_id);
-```
-
-### 3.5 Cálculo do saldo devedor (RN01)
-
-O saldo é obtido por consulta acumulada, sem campo redundante:
-
-```sql
-SELECT c.id,
-       c.nome,
-       COALESCE(SUM(v.valor_total), 0) - COALESCE(SUM(p.pago), 0) AS saldo_devedor
-FROM clientes c
-LEFT JOIN vendas v
-       ON v.cliente_id = c.id
-      AND v.tipo = 'a_prazo'
-      AND v.status <> 'cancelada'
-LEFT JOIN (
-       SELECT venda_id, SUM(valor) AS pago
-       FROM pagamentos
-       GROUP BY venda_id
-) p ON p.venda_id = v.id
-WHERE c.id = $1
-GROUP BY c.id, c.nome;
-```
-
 ## 4. Modelagem do sistema
 
 ### 4.1 Atores
@@ -303,7 +228,40 @@ GROUP BY c.id, c.nome;
 
 ### 4.2 Casos de uso
 
-![Diagrama de casos de uso do SGCC](img/casos_de_uso.png)
+```mermaid
+flowchart LR
+    COM(["Comerciante"])
+    CLI(["Cliente final"])
+    WA(["WhatsApp"])
+
+    subgraph Sistema["SGCC"]
+        UC01["UC01 Autenticar-se"]
+        UC02["UC02 Gerenciar catálogo"]
+        UC03["UC03 Gerenciar clientes"]
+        UC04["UC04 Registrar venda"]
+        UC05["UC05 Registrar pagamento"]
+        UC06["UC06 Consultar saldo devedor"]
+        UC07["UC07 Gerar extrato de cobrança"]
+        UC08["UC08 Ver alertas de estoque"]
+        UC09["UC09 Consultar histórico"]
+        UC10["UC10 Consultar catálogo público"]
+        UC11["UC11 Iniciar atendimento"]
+    end
+
+    COM --> UC01
+    COM --> UC02
+    COM --> UC03
+    COM --> UC04
+    COM --> UC05
+    COM --> UC06
+    COM --> UC07
+    COM --> UC08
+    COM --> UC09
+    CLI --> UC10
+    CLI --> UC11
+    UC07 --> WA
+    UC11 --> WA
+```
 
 | Caso de uso | Ator | Requisito | Descrição resumida |
 |---|---|---|---|
@@ -321,15 +279,111 @@ GROUP BY c.id, c.nome;
 
 ### 4.3 Diagrama de classes (domínio)
 
-![Diagrama de classes do domínio](img/classes.png)
+```mermaid
+classDiagram
+    class Usuario {
+        +int id
+        +String nome
+        +String email
+        +String senhaHash
+        +String telefone
+        +autenticar(senha)
+    }
+    class Cliente {
+        +int id
+        +String nome
+        +String cpfCnpj
+        +String telefone
+        +String endereco
+        +calcularSaldoDevedor()
+        +gerarExtrato()
+    }
+    class Produto {
+        +int id
+        +String nome
+        +String tipo
+        +String unidade
+        +decimal preco
+        +bool controlaEstoque
+        +decimal quantidadeEstoque
+        +decimal estoqueMinimo
+        +bool ativo
+        +estoqueBaixo()
+    }
+    class Venda {
+        +int id
+        +String tipo
+        +decimal valorTotal
+        +String status
+        +date dataVencimento
+        +String localEntrega
+        +calcularTotal()
+        +calcularSaldo()
+        +cancelar()
+    }
+    class ItemVenda {
+        +int id
+        +decimal quantidade
+        +decimal precoUnitario
+        +decimal subtotal
+    }
+    class Pagamento {
+        +int id
+        +decimal valor
+        +String formaPagamento
+        +datetime dataPagamento
+    }
+
+    Usuario "1" --> "*" Cliente : cadastra
+    Usuario "1" --> "*" Produto : possui
+    Usuario "1" --> "*" Venda : gerencia
+    Cliente "1" --> "*" Venda : realiza
+    Venda "1" *-- "1..*" ItemVenda : contém
+    Produto "1" --> "*" ItemVenda : compõe
+    Venda "1" *-- "*" Pagamento : recebe
+```
 
 ### 4.4 Diagrama de sequência: registrar venda a prazo
 
-![Diagrama de sequência: registrar venda a prazo](img/seq_venda_prazo.png)
+```mermaid
+sequenceDiagram
+    actor C as Comerciante
+    participant F as Front-end React
+    participant A as API Express
+    participant B as PostgreSQL
+
+    C->>F: Seleciona cliente, itens e tipo a prazo
+    F->>A: POST /api/vendas com token
+    A->>A: Valida token e dados
+    A->>B: Inicia transação
+    A->>B: Insere venda com status aberta
+    A->>B: Insere itens da venda
+    A->>B: Baixa estoque dos materiais
+    A->>B: Confirma transação
+    B-->>A: Venda criada
+    A-->>F: 201 Created com a venda
+    F-->>C: Exibe confirmação e saldo atualizado
+```
 
 ### 4.5 Diagrama de sequência: extrato de cobrança via WhatsApp
 
-![Diagrama de sequência: extrato de cobrança via WhatsApp](img/seq_extrato.png)
+```mermaid
+sequenceDiagram
+    actor C as Comerciante
+    participant F as Front-end React
+    participant A as API Express
+    participant B as PostgreSQL
+    participant W as WhatsApp
+
+    C->>F: Clica em Gerar extrato do cliente
+    F->>A: GET /api/clientes/id/extrato
+    A->>B: Consulta vendas a prazo e pagamentos
+    B-->>A: Movimentações do cliente
+    A->>A: Calcula saldo e monta o texto
+    A-->>F: Texto do extrato e telefone
+    F->>W: Abre link wa.me com a mensagem
+    W-->>C: Conversa pronta para enviar
+```
 
 Exemplo do texto gerado pelo extrato:
 
@@ -346,7 +400,18 @@ Saldo devedor: R$ 2.250,00
 
 ### 4.6 Diagrama de estados da venda
 
-![Diagrama de estados da venda](img/estados_venda.png)
+```mermaid
+stateDiagram-v2
+    [*] --> Quitada : venda à vista
+    [*] --> Aberta : venda a prazo
+    Aberta --> Parcial : pagamento menor que o saldo
+    Aberta --> Quitada : pagamento do saldo total
+    Parcial --> Parcial : novo pagamento parcial
+    Parcial --> Quitada : saldo chega a zero
+    Aberta --> Cancelada : cancelamento sem pagamentos
+    Quitada --> [*]
+    Cancelada --> [*]
+```
 
 ## 5. Especificação da arquitetura e projeto de software
 
@@ -354,7 +419,29 @@ Saldo devedor: R$ 2.250,00
 
 O sistema segue uma arquitetura **cliente-servidor em camadas**, com front-end e back-end separados e comunicação por API REST em formato JSON. A decisão tecnológica está registrada no **ADR-0001** (React, Node.js, Express e PostgreSQL).
 
-![Diagrama da arquitetura em camadas](img/arquitetura.png)
+```mermaid
+flowchart TB
+    subgraph FE["Front-end (React, hospedado na Vercel)"]
+        PI["Painel interno (login)"]
+        VP["Vitrine pública (sem login)"]
+    end
+
+    subgraph BE["Back-end (Node.js + Express, hospedado no Render)"]
+        RT["Routes"] --> MW["Middlewares: autenticação e validação"]
+        MW --> CT["Controllers"]
+        CT --> SV["Services: regras de negócio"]
+        SV --> RP["Repositories: acesso a dados"]
+    end
+
+    DB[("PostgreSQL")]
+    WA["WhatsApp (link wa.me)"]
+
+    PI -->|HTTPS, REST, JSON| RT
+    VP -->|HTTPS, REST, JSON| RT
+    RP -->|SQL| DB
+    PI -.->|abre link| WA
+    VP -.->|abre link| WA
+```
 
 ### 5.2 Camadas e responsabilidades
 
@@ -403,7 +490,6 @@ O sistema segue uma arquitetura **cliente-servidor em camadas**, com front-end e
 | POST | `/api/vendas/:id/pagamentos` | Autenticado | RF03, RF04 |
 | PATCH | `/api/vendas/:id/cancelar` | Autenticado | RF03 |
 
-O RF07 não exige endpoint próprio: o front-end monta o link `https://wa.me/<telefone>?text=<mensagem>` com o telefone da AS Terraplanagem e o nome do item escolhido.
 
 ### 5.5 Telas previstas
 
@@ -418,36 +504,7 @@ O RF07 não exige endpoint próprio: o front-end monta o link `https://wa.me/<te
 | Histórico | Autenticado | RF10 |
 | Vitrine pública | Público | RF06, RF07 |
 
-### 5.6 Estrutura de pastas proposta
-
-```text
-SistemaGestaoComercial/
-├── docs/
-│   ├── requisitos.md
-│   ├── arquitetura.md
-│   └── adr/
-│       └── ADR-0001.md
-├── backend/
-│   ├── src/
-│   │   ├── routes/
-│   │   ├── middlewares/
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   ├── repositories/
-│   │   ├── config/
-│   │   └── app.js
-│   ├── db/
-│   │   └── migrations/
-│   └── tests/
-└── frontend/
-    └── src/
-        ├── pages/
-        ├── components/
-        ├── services/
-        └── App.jsx
-```
-
-### 5.7 Decisões de projeto
+### 5.6 Decisões de projeto
 
 - **Transações no banco** para operações que alteram várias tabelas (registrar venda, registrar pagamento e cancelar venda), garantindo que estoque, itens e status fiquem consistentes.
 - **Valores monetários em DECIMAL**, nunca em ponto flutuante, evitando erros de arredondamento.
@@ -470,20 +527,6 @@ SistemaGestaoComercial/
 | RF08 | UC01 | `/api/auth/login` | usuarios |
 | RF09 | UC08 | `/api/produtos/estoque-baixo` | produtos |
 | RF10 | UC09 | `/api/vendas` | vendas, itens_venda, pagamentos, clientes |
-
-## 7. Pontos a confirmar com a AS Terraplanagem
-
-Os itens abaixo foram assumidos com base na descrição do negócio e precisam de validação com o responsável:
-
-1. **Unidades de venda:** os materiais são vendidos por m³, por carga ou por ambos?
-2. **Locação de máquinas:** a cobrança é por hora, por diária ou por ambas? Precisa registrar qual máquina e qual operador?
-3. **Vendas com vários itens:** uma mesma venda costuma ter mais de um item (por exemplo, material e frete)?
-4. **Frete e entrega:** o frete deve ser um item do catálogo ou um campo à parte?
-5. **Vencimento:** as vendas a prazo têm data combinada de pagamento?
-6. **Preço no catálogo público:** os preços devem aparecer na vitrine ou apenas sob consulta pelo WhatsApp?
-7. **Telefone do WhatsApp** que receberá os atendimentos.
-8. **Clientes:** são majoritariamente empresas (CNPJ) ou pessoas físicas?
-9. **Orçamentos:** a empresa precisa registrar orçamentos de serviços antes da venda? (Não faz parte do escopo atual.)
 
 ---
 
