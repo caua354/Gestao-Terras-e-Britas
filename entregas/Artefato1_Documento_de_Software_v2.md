@@ -1,4 +1,4 @@
-# Sistema de Gestão Comercial
+# Gestão AS Terraplanagem
 **Documento de Especificação de Software - Versão 1.0**
 
 ---
