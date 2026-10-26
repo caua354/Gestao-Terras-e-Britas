@@ -8,7 +8,7 @@
 **Orientadora:** Profa. Adriana Falcomer Pontes
 **Organização atendida:** AS Terraplanagem (DVO)
 **Local e data:** Brasília, setembro de 2026
-**Versão:** 2.0
+**Versão:** 3.0
 
 **Equipe:**
 
@@ -41,7 +41,6 @@ Esse contexto define o que o sistema precisa controlar:
 - **Vendas a prazo**, em que o cliente (obra, construtora ou pessoa física) recebe o material ou serviço e paga depois, de uma vez ou em pagamentos parciais.
 - **Vitrine pública** para o cliente final conhecer os materiais, serviços e máquinas e iniciar o atendimento pelo WhatsApp.
 
-Nesta versão, o termo **venda a prazo** substitui a nomenclatura anterior em todo o documento, inclusive no modelo de dados.
 
 ## 2. Requisitos atualizados e refinados
 
