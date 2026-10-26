@@ -334,13 +334,13 @@ classDiagram
         +datetime dataPagamento
     }
 
-    Usuario "1" --> "*" Cliente : cadastra
-    Usuario "1" --> "*" Produto : possui
-    Usuario "1" --> "*" Venda : gerencia
-    Cliente "1" --> "*" Venda : realiza
-    Venda "1" *-- "1..*" ItemVenda : contém
-    Produto "1" --> "*" ItemVenda : compõe
-    Venda "1" *-- "*" Pagamento : recebe
+    Usuario "1" --> "1" Cliente : cadastra
+    Usuario "1" --> "n" Produto : possui
+    Usuario "1" --> "n" Venda : gerencia
+    Cliente "1" --> "n" Venda : realiza
+    Venda "1" *-- "1" ItemVenda : contém
+    Produto "1" --> "1" ItemVenda : compõe
+    Venda "1" *-- "1" Pagamento : recebe
 ```
 
 ### 4.4 Diagrama de sequência: registrar venda a prazo
