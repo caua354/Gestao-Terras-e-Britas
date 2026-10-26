@@ -36,7 +36,7 @@
 
 ## 1. Introdução
 
-Este documento apresenta a especificação inicial do **Sistema de Gestão Comercial**, desenvolvido na disciplina de Projeto Integrador II. O sistema é uma aplicação web voltada a pequenos comerciantes, que reúne em um só lugar o controle de produtos, de clientes, de vendas à vista e a prazo (fiado) e de cobrança, além de uma vitrine pública para o cliente final.
+Este documento apresenta a especificação inicial do **Sistema de Gestão Comercial**, desenvolvido na disciplina de Projeto Integrador II. O sistema é uma aplicação web voltada a pequenos comerciantes, que reúne em um só lugar o controle de produtos, de clientes, de vendas à vista e a prazo e de cobrança, além de uma vitrine pública para o cliente final.
 
 O documento descreve o problema, a justificativa, o público-alvo, a proposta de solução e os requisitos funcionais e não funcionais. Ele é a **Versão 1 do Documento de Software**, um documento inicial para análise e ajustes, e complementa o relatório de gestão do projeto (roadmap e sprints), que já foi entregue.
 
@@ -47,21 +47,19 @@ O documento descreve o problema, a justificativa, o público-alvo, a proposta de
 
 ## 2. Problema
 
-Muitos pequenos comerciantes locais, como MEIs, mercadinhos, lojas de bairro e profissionais autônomos, controlam estoque, clientes e vendas fiadas em cadernos, planilhas soltas ou apenas de memória. Esse modo de trabalho gera dificuldades recorrentes:
+Muitos pequenos comerciantes locais, como MEIs, mercadinhos, lojas de bairro e profissionais autônomos, controlam estoque, clientes e vendas a prazo em cadernos, planilhas soltas ou apenas de memória. Esse modo de trabalho gera dificuldades recorrentes:
 
-* **Controle do fiado:** O saldo devedor de cada cliente é calculado à mão, o que causa erros, esquecimentos e discussões sobre valores e pagamentos parciais.
+* **Controle de vendas a prazo:** O saldo devedor de cada cliente é calculado à mão, o que causa erros, esquecimentos e discussões sobre valores e pagamentos parciais.
 * **Cobrança desorganizada:** Não há um extrato claro para enviar ao cliente, e a cobrança acaba sendo feita de forma improvisada.
 * **Estoque sem acompanhamento:** O comerciante percebe a falta de um produto apenas quando ele acaba.
 * **Pouca visibilidade para o cliente final:** Sem um catálogo digital, o comerciante depende de divulgação informal para mostrar o que vende.
 * **Falta de histórico:** Sem registro das movimentações, é difícil saber quanto entrou, quanto está a receber e quem são os clientes mais frequentes.
 
-> **[PREENCHER]** Incluir aqui o relato ou dado coletado com o comerciante real atendido: nome do comércio, como controla o fiado hoje, quantos clientes têm fiado, etc.
-
 ---
 
 ## 3. Justificativa
 
-O fiado é uma prática comum e muito importante no comércio de bairro, porque fideliza clientes, mas sua gestão manual compromete a saúde financeira de negócios que já operam com margens pequenas. Uma ferramenta simples, acessível pelo navegador do celular e integrada ao WhatsApp, canal que comerciantes e clientes já usam no dia a dia, reduz o custo de adoção e não exige treinamento técnico.
+A venda a prazo é uma prática comum e muito importante no comércio de bairro, porque fideliza clientes, mas sua gestão manual compromete a saúde financeira de negócios que já operam com margens pequenas. Uma ferramenta simples, acessível pelo navegador do celular e integrada ao WhatsApp, canal que comerciantes e clientes já usam no dia a dia, reduz o custo de adoção e não exige treinamento técnico.
 
 Do ponto de vista acadêmico, o projeto permite aplicar de forma integrada engenharia de requisitos, modelagem de dados relacional, arquitetura em camadas, desenvolvimento web e práticas ágeis (Scrum, GitHub Projects, pull requests e ADRs), atendendo às Atividades Curriculares de Extensão (ACEs) ao entregar uma solução para uma organização real.
 
@@ -69,9 +67,9 @@ Do ponto de vista acadêmico, o projeto permite aplicar de forma integrada engen
 
 ## 4. Público-alvo
 
-* **Usuário Principal (Comerciante):** Pequeno comerciante, MEI ou profissional autônomo que vende produtos, concede fiado e precisa controlar estoque e cobranças. *Perfil esperado:* pouca familiaridade com sistemas de gestão, uso frequente de celular e de WhatsApp.
+* **Usuário Principal (Comerciante):** Pequeno comerciante, MEI ou profissional autônomo que vende produtos, concede vendas a prazo e precisa controlar estoque e cobranças. *Perfil esperado:* pouca familiaridade com sistemas de gestão, uso frequente de celular e de WhatsApp.
 * **Usuário Secundário (Cliente Final):** Consumidor que acessa o catálogo digital sem login, consulta produtos e inicia a compra pelo WhatsApp.
-* **Organização Beneficiada:** **[PREENCHER]** nome do comércio/MEI parceiro, segmento e localização, formalizada por meio do Termo de Anuência assinado.
+* **Organização Beneficiada:** AS Terraplanagem: Soluções completas em terraplanagem, escavações, demolição e aterro. Fornecimento de terra, areia e materiais, além de aluguel de retroescavadeiras e máquinas pesadas, empresa localizada no DVO, formalizada por meio do Termo de Anuência assinado.
 
 ---
 
@@ -79,12 +77,12 @@ Do ponto de vista acadêmico, o projeto permite aplicar de forma integrada engen
 
 Sistema web responsivo, dividido em duas partes:
 
-1. **Painel Interno (comerciante, com login):** cadastro e listagem de produtos, cadastro de clientes, registro de vendas à vista e fiadas, controle de pagamentos parciais, cálculo dinâmico do saldo devedor, extrato de cobrança formatado para envio por WhatsApp, alertas de estoque baixo e histórico de movimentações.
+1. **Painel Interno (comerciante, com login):** cadastro e listagem de produtos, cadastro de clientes, registro de vendas à vista e a prazo, controle de pagamentos parciais, cálculo dinâmico do saldo devedor, extrato de cobrança formatado para envio por WhatsApp, alertas de estoque baixo e histórico de movimentações.
 2. **Vitrine Pública (cliente final, sem login):** catálogo digital dos produtos com botão de compra que abre o WhatsApp do comerciante com a mensagem pronta, por meio de link `wa.me`.
 
 ### Decisões Técnicas e Arquitetura
 * **Decisões Técnicas (ADR-0001):** Front-end em React, back-end em Node.js com Express e banco de dados relacional PostgreSQL, em arquitetura em camadas, com implantação em nuvem (Vercel/Render).
-* **Regra Central de Negócio:** O saldo devedor de cada cliente não é armazenado como um campo fixo: ele é calculado por consultas acumuladas sobre as vendas fiadas e os pagamentos registrados, evitando dados redundantes e inconsistentes.
+* **Regra Central de Negócio:** O saldo devedor de cada cliente não é armazenado como um campo fixo: ele é calculado por consultas acumuladas sobre as vendas a prazo e os pagamentos registrados, evitando dados redundantes e inconsistentes.
 * **Entidades Principais do Modelo de Dados:** usuários, clientes, produtos, vendas e pagamentos (`USUÁRIO 1:N PRODUTO`, `USUÁRIO 1:N CLIENTE`, `CLIENTE 1:N VENDA`).
 
 ---
@@ -95,8 +93,8 @@ Sistema web responsivo, dividido em duas partes:
 | :--- | :--- | :--- |
 | **RF01** | Gestão de produtos | O comerciante cadastra, edita e lista produtos com nome, preço e quantidade em estoque. |
 | **RF02** | Gestão de clientes | O comerciante cadastra e consulta clientes com nome e telefone para contato. |
-| **RF03** | Registro de vendas | O comerciante registra vendas à vista ou fiadas, associadas a um cliente e a produtos, e registra pagamentos (inclusive parciais). |
-| **RF04** | Cálculo do saldo devedor | O sistema calcula dinamicamente o saldo de cada cliente a partir das vendas fiadas e dos pagamentos. |
+| **RF03** | Registro de vendas | O comerciante registra vendas à vista ou a prazo, associadas a um cliente e a produtos, e registra pagamentos (inclusive parciais). |
+| **RF04** | Cálculo do saldo devedor | O sistema calcula dinamicamente o saldo de cada cliente a partir das vendas a prazo e dos pagamentos. |
 | **RF05** | Extrato de cobrança | O sistema gera um extrato do cliente em texto formatado, pronto para envio por WhatsApp. |
 | **RF06** | Catálogo público | Qualquer pessoa visualiza os produtos disponíveis, sem necessidade de login. |
 | **RF07** | Compra via WhatsApp | Um botão no catálogo abre o WhatsApp do comerciante com a mensagem do pedido, por link `wa.me`. |
@@ -113,7 +111,7 @@ Sistema web responsivo, dividido em duas partes:
 | **RNF01** | Usabilidade | A interface deve ser simples e utilizável por pessoas sem experiência com sistemas de gestão. |
 | **RNF02** | Responsividade | O catálogo e o painel devem funcionar bem em celulares, tablets e computadores. |
 | **RNF03** | Segurança | Senhas armazenadas com hash, comunicação por HTTPS e rotas do painel protegidas por autenticação. |
-| **RNF04** | Desempenho | As principais consultas e telas devem responder em tempo adequado para uso no balcão (meta a definir, por exemplo até 3 segundos). |
+| **RNF04** | Desempenho | As principais consultas e telas devem responder em tempo adequado para uso no balcão. |
 | **RNF05** | Disponibilidade | A aplicação deve estar implantada em nuvem e acessível pela internet. |
 | **RNF06** | Integridade dos dados | Os valores financeiros devem ser consistentes: o saldo é derivado das movimentações, sem armazenamento redundante. |
 | **RNF07** | Manutenibilidade | Código versionado no GitHub, com a regra 1 Issue = 1 Branch = 1 Pull Request e decisões registradas em ADRs. |
@@ -122,9 +120,9 @@ Sistema web responsivo, dividido em duas partes:
 
 ## 8. Atendimento aos Critérios da Disciplina
 
-* **Inovação:** A solução propõe uma melhoria incremental em um processo muito comum: substitui o caderno de fiado por um cálculo automático do saldo devedor e por um extrato pronto para WhatsApp, o que reduz erros, agiliza a cobrança e ajuda o comerciante a reter clientes. A vitrine pública conecta o catálogo ao atendimento por WhatsApp, sem exigir cadastro do cliente.
-* **Potencial para uso diversificado das tecnologias:** O projeto combina front-end React, API REST em Node.js/Express, banco relacional PostgreSQL, implantação em nuvem (Cloud Computing) e integração com mensageria por meio do WhatsApp. Como evolução futura, o histórico de movimentações pode alimentar recursos de análise, como previsão de reposição de estoque e identificação de clientes com maior risco de inadimplência (Machine Learning), e a geração de mensagens de cobrança personalizadas (IA generativa). *Esses itens são propostas de evolução e não fazem parte do escopo desta versão.*
-* **Impacto social:** O sistema atende diretamente **[PREENCHER: nome do comércio/MEI parceiro]**, organização real, em cumprimento às ACEs. Os benefícios esperados são: maior controle financeiro do pequeno comerciante, redução de perdas por fiado não cobrado, relação mais transparente com o cliente e acesso a uma ferramenta digital gratuita e simples, que normalmente é inacessível a negócios desse porte. **[PREENCHER]** Acrescentar indicadores que serão acompanhados, como tempo gasto na cobrança ou número de clientes cadastrados.
+* **Inovação:** A solução propõe uma melhoria incremental em um processo muito comum: substitui o caderno de vendas a prazo (fiado) por um cálculo automático do saldo devedor e por um extrato pronto para WhatsApp, o que reduz erros, agiliza a cobrança e ajuda o comerciante a reter clientes. A vitrine pública conecta o catálogo ao atendimento por WhatsApp, sem exigir cadastro do cliente.
+* **Potencial para uso diversificado das tecnologias:** O projeto combina front-end React, API REST em Node.js/Express, banco relacional PostgreSQL, implantação em nuvem (Cloud Computing) e integração com mensageria por meio do WhatsApp. Como evolução futura, o histórico de movimentações pode alimentar recursos de análise, como previsão de reposição de estoque e identificação de clientes com maior risco de inadimplência (Machine Learning), e a geração de mensagens de cobrança personalizadas (IA generativa). 
+* **Impacto social:** O sistema atende diretamente **AS Terraplanagem**, organização real, em cumprimento às ACEs. Os benefícios esperados são: maior controle financeiro do pequeno comerciante, redução de perdas por vendas a prazo não cobrado, relação mais transparente com o cliente e acesso a uma ferramenta digital gratuita e simples, que normalmente é inacessível a negócios desse porte. Acrescentar indicadores que serão acompanhados, como tempo gasto na cobrança ou número de clientes cadastrados.
 * **Interdisciplinaridade:** A solução une áreas além da computação:
   * *Administração e Finanças:* fluxo de caixa, inadimplência, controle de estoque;
   * *Contabilidade Básica:* registro de movimentações e saldos;
