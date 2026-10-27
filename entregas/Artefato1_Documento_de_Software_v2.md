@@ -136,7 +136,7 @@ Sistema web responsivo, dividido em duas partes:
 
 O Termo de Anuência assinado pela organização parceira acompanha este documento como anexo. 
 
-> **[PREENCHER]** Anexar o arquivo ou colar o link aqui.
+https://github.com/CAMPUSCEUB/GestaoAsTerraplanagem/blob/main/entregas/Termo_de_anuência.pdf
 
 ---
 
