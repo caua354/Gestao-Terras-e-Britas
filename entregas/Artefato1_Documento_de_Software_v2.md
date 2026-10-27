@@ -1,9 +1,8 @@
 # Gestão AS Terraplanagem
-**Documento de Especificação de Software - Versão 1.0**
+**Documento de Especificação de Software - Versão 2.0**
 
 ---
 
-### Informações do Projeto
 * **Instituição:** Centro Universitário de Brasília (CEUB)
 * **Curso:** Tecnólogo em Análise e Desenvolvimento de Sistemas
 * **Disciplina:** Projeto Integrador II
