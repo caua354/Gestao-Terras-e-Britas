@@ -2,13 +2,13 @@
 
 **Artefato 2: Gestão do Produto**
 
-**Instituição:** Centro Universitário de Brasília (CEUB)
-**Curso:** Tecnólogo em Análise e Desenvolvimento de Sistemas
-**Disciplina:** Projeto Integrador II
-**Orientadora:** Profa. Adriana Falcomer Pontes
-**Organização atendida:** AS Terraplanagem (DVO)
-**Local e data:** Brasília, setembro de 2026
-**Versão:** 2.0
+* **Instituição:** Centro Universitário de Brasília (CEUB)
+* **Curso:** Tecnólogo em Análise e Desenvolvimento de Sistemas
+* **Disciplina:** Projeto Integrador II
+* **Orientadora:** Profa. Adriana Falcomer Pontes
+* **Organização atendida:** AS Terraplanagem (DVO)
+* **Local e data:** Brasília, setembro de 2026
+* **Versão:** 3.0
 
 **Equipe:**
 
