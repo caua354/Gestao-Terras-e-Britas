@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { obterCatalogo } from "../services/catalogo";
+import { moeda, linkWhatsApp } from "../utils/formatar";
 
-// RF06 — Task: Criar página pública de catálogo (vitrine)
-// RF07 — Task: Implementar seleção de produtos + geração do link wa.me
+// RF06 — Catálogo digital público (sem login) + RF07 — compra via WhatsApp
 export default function Catalogo() {
   const { usuarioId } = useParams();
   const [loja, setLoja] = useState(null);
@@ -24,8 +24,7 @@ export default function Catalogo() {
 
   function alterarQuantidade(produtoId, delta) {
     setCarrinho((atual) => {
-      const atualQtd = atual[produtoId] || 0;
-      const novaQtd = Math.max(0, atualQtd + delta);
+      const novaQtd = Math.max(0, (atual[produtoId] || 0) + delta);
       const copia = { ...atual };
       if (novaQtd === 0) {
         delete copia[produtoId];
@@ -36,102 +35,88 @@ export default function Catalogo() {
     });
   }
 
-  function itensSelecionados() {
-    return Object.entries(carrinho).map(([produtoId, quantidade]) => {
-      const produto = produtos.find((p) => p.id === Number(produtoId));
-      return { produto, quantidade };
-    });
-  }
+  const itensSelecionados = Object.entries(carrinho)
+    .map(([produtoId, quantidade]) => ({
+      produto: produtos.find((p) => p.id === Number(produtoId)),
+      quantidade
+    }))
+    .filter((item) => item.produto);
 
-  function totalCarrinho() {
-    return itensSelecionados().reduce((total, item) => total + Number(item.produto.preco) * item.quantidade, 0);
-  }
+  const totalCarrinho = itensSelecionados.reduce(
+    (total, item) => total + Number(item.produto.preco) * item.quantidade,
+    0
+  );
 
-  // RF07 — Task: Implementar geração do link wa.me com os itens escolhidos
-  function iniciarCompraWhatsApp() {
-    const itens = itensSelecionados();
-    if (itens.length === 0) return;
+  // RF07 — monta a mensagem do pedido e abre o WhatsApp do comerciante
+  function finalizarPedido() {
+    if (itensSelecionados.length === 0) return;
 
-    const linhas = itens.map((item) => `- ${item.quantidade}x ${item.produto.nome} (R$ ${Number(item.produto.preco).toFixed(2)} cada)`);
+    const linhas = itensSelecionados.map(
+      (item) => `- ${item.quantidade}x ${item.produto.nome} (${moeda(item.produto.preco)} cada)`
+    );
     const mensagem =
       `Olá! Gostaria de fazer o seguinte pedido:\n\n` +
       linhas.join("\n") +
-      `\n\nTotal: R$ ${totalCarrinho().toFixed(2)}`;
+      `\n\nTotal: ${moeda(totalCarrinho)}`;
 
-    const telefone = (loja?.telefone || "").replace(/\D/g, ""); // mantém só números
-    const url = `https://wa.me/55${telefone}?text=${encodeURIComponent(mensagem)}`;
-    window.open(url, "_blank");
+    window.open(linkWhatsApp(loja.telefone, mensagem), "_blank");
   }
 
   if (carregando) return <p style={{ padding: "32px" }}>Carregando catálogo...</p>;
-  if (erro) return <p style={{ padding: "32px", color: "#C0392B" }}>{erro}</p>;
+  if (erro) return <div className="container"><div className="msg-erro">{erro}</div></div>;
 
   return (
-    <div style={{ padding: "24px", maxWidth: "600px", margin: "0 auto" }}>
-      <h1 style={{ marginBottom: "4px" }}>{loja.nome}</h1>
-      <p style={{ color: "#666", marginBottom: "24px" }}>Catálogo digital — escolha os produtos e finalize pelo WhatsApp.</p>
+    <>
+      <header className="catalogo-topo">
+        <h1>{loja.nome}</h1>
+        <p>Escolha os produtos e finalize o pedido pelo WhatsApp</p>
+      </header>
 
-      {produtos.length === 0 ? (
-        <p>Nenhum produto disponível no momento.</p>
-      ) : (
-        <div style={{ display: "grid", gap: "12px" }}>
-          {produtos.map((p) => (
-            <div
-              key={p.id}
-              style={{
-                border: "1px solid #ddd",
-                borderRadius: "8px",
-                padding: "12px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: "8px"
-              }}
-            >
-              <div>
-                <strong>{p.nome}</strong>
-                <p style={{ margin: "2px 0", color: "#555" }}>R$ {Number(p.preco).toFixed(2)}</p>
+      <main className="container">
+        {produtos.length === 0 ? (
+          <p className="vazio">Nenhum produto disponível no momento.</p>
+        ) : (
+          <div className="catalogo-grid">
+            {produtos.map((p) => (
+              <div key={p.id} className="produto-card">
+                {p.foto_url ? (
+                  <img className="produto-foto" src={p.foto_url} alt={p.nome} loading="lazy" />
+                ) : (
+                  <div className="produto-foto produto-sem-foto">Sem foto</div>
+                )}
+                <div className="produto-corpo">
+                  <span className="produto-nome">{p.nome}</span>
+                  {p.descricao && <p className="produto-desc">{p.descricao}</p>}
+                  <span className="produto-preco">{moeda(p.preco)}</span>
+                  <div className="qtd">
+                    <span className="dica">Quantidade</span>
+                    <div className="qtd-controle">
+                      <button type="button" onClick={() => alterarQuantidade(p.id, -1)} aria-label={`Diminuir ${p.nome}`}>−</button>
+                      <span>{carrinho[p.id] || 0}</span>
+                      <button type="button" onClick={() => alterarQuantidade(p.id, 1)} aria-label={`Aumentar ${p.nome}`}>+</button>
+                    </div>
+                  </div>
+                </div>
               </div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                <button onClick={() => alterarQuantidade(p.id, -1)}>-</button>
-                <span>{carrinho[p.id] || 0}</span>
-                <button onClick={() => alterarQuantidade(p.id, 1)}>+</button>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+        )}
+      </main>
+
+      {itensSelecionados.length > 0 && (
+        <div className="barra-carrinho">
+          <div className="barra-carrinho-interno">
+            <strong>Total: {moeda(totalCarrinho)}</strong>
+            {loja.telefone ? (
+              <button className="btn btn-whatsapp" onClick={finalizarPedido}>
+                Finalizar pedido no WhatsApp
+              </button>
+            ) : (
+              <span className="dica">Este comerciante ainda não cadastrou um WhatsApp para receber pedidos.</span>
+            )}
+          </div>
         </div>
       )}
-
-      {itensSelecionados().length > 0 && (
-        <div
-          style={{
-            position: "sticky",
-            bottom: 0,
-            backgroundColor: "#fff",
-            borderTop: "1px solid #ddd",
-            padding: "16px",
-            marginTop: "24px"
-          }}
-        >
-          <p><strong>Total: R$ {totalCarrinho().toFixed(2)}</strong></p>
-          <button
-            onClick={iniciarCompraWhatsApp}
-            style={{
-              width: "100%",
-              padding: "12px",
-              backgroundColor: "#25D366",
-              color: "#fff",
-              border: "none",
-              borderRadius: "6px",
-              fontSize: "16px",
-              cursor: "pointer"
-            }}
-          >
-            Finalizar pedido no WhatsApp
-          </button>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

@@ -1,8 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import Layout from "../components/Layout";
 import { listarVendas, criarVenda } from "../services/vendas";
 import { listarClientes } from "../services/clientes";
 import { listarProdutos } from "../services/produtos";
+import { moeda, data } from "../utils/formatar";
+
+const ITEM_VAZIO = { produto_id: "", quantidade: 1 };
 
 export default function Vendas() {
   const [vendas, setVendas] = useState([]);
@@ -11,13 +15,13 @@ export default function Vendas() {
   const [carregando, setCarregando] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
 
   const [clienteId, setClienteId] = useState("");
   const [tipo, setTipo] = useState("a_vista");
-  const [itens, setItens] = useState([{ produto_id: "", quantidade: 1 }]);
+  const [itens, setItens] = useState([{ ...ITEM_VAZIO }]);
 
   async function carregarTudo() {
-    setCarregando(true);
     try {
       const [v, c, p] = await Promise.all([listarVendas(), listarClientes(), listarProdutos()]);
       setVendas(v);
@@ -34,18 +38,18 @@ export default function Vendas() {
     carregarTudo();
   }, []);
 
-  function adicionarLinhaItem() {
-    setItens([...itens, { produto_id: "", quantidade: 1 }]);
+  const produtosDisponiveis = produtos.filter((p) => p.quantidade_estoque > 0);
+
+  function adicionarLinha() {
+    setItens([...itens, { ...ITEM_VAZIO }]);
   }
 
-  function removerLinhaItem(index) {
-    setItens(itens.filter((_, i) => i !== index));
+  function removerLinha(indice) {
+    setItens(itens.filter((_, i) => i !== indice));
   }
 
-  function atualizarItem(index, campo, valor) {
-    const novos = [...itens];
-    novos[index][campo] = valor;
-    setItens(novos);
+  function atualizarItem(indice, campo, valor) {
+    setItens(itens.map((item, i) => (i === indice ? { ...item, [campo]: valor } : item)));
   }
 
   function calcularTotal() {
@@ -59,8 +63,9 @@ export default function Vendas() {
   async function handleSubmit(e) {
     e.preventDefault();
     setErro("");
+    setSucesso("");
 
-    const itensValidos = itens.filter((i) => i.produto_id && i.quantidade > 0);
+    const itensValidos = itens.filter((i) => i.produto_id && Number(i.quantidade) > 0);
     if (!clienteId || itensValidos.length === 0) {
       setErro("Selecione um cliente e ao menos um produto com quantidade.");
       return;
@@ -73,9 +78,10 @@ export default function Vendas() {
         tipo,
         itens: itensValidos.map((i) => ({ produto_id: Number(i.produto_id), quantidade: Number(i.quantidade) }))
       });
+      setSucesso(tipo === "fiado" ? "Venda fiada registrada. O saldo do cliente foi atualizado." : "Venda registrada.");
       setClienteId("");
       setTipo("a_vista");
-      setItens([{ produto_id: "", quantidade: 1 }]);
+      setItens([{ ...ITEM_VAZIO }]);
       await carregarTudo();
     } catch (err) {
       setErro(err.message);
@@ -85,100 +91,136 @@ export default function Vendas() {
   }
 
   return (
-    <div style={{ padding: "32px", maxWidth: "800px" }}>
-      <Link to="/painel">&larr; Voltar ao painel</Link>
+    <Layout>
       <h1>Vendas</h1>
+      <p className="subtitulo">Registre vendas à vista ou fiadas, com um ou mais produtos</p>
 
-      <form onSubmit={handleSubmit} style={{ marginBottom: "32px" }}>
-        <label style={{ display: "block", marginBottom: "12px" }}>
-          Cliente *
-          <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} style={estiloInput}>
-            <option value="">Selecione...</option>
-            {clientes.map((c) => (
-              <option key={c.id} value={c.id}>{c.nome}</option>
-            ))}
-          </select>
-        </label>
+      {!carregando && (clientes.length === 0 || produtos.length === 0) && (
+        <div className="alerta-estoque">
+          Para registrar uma venda, é preciso ter pelo menos um{" "}
+          <Link to="/clientes">cliente</Link> e um <Link to="/produtos">produto</Link> cadastrados.
+        </div>
+      )}
 
-        <label style={{ display: "block", marginBottom: "12px" }}>
-          Tipo *
-          <select value={tipo} onChange={(e) => setTipo(e.target.value)} style={estiloInput}>
-            <option value="a_vista">À vista</option>
-            <option value="fiado">Fiado</option>
-          </select>
-        </label>
-
-        <h3>Produtos</h3>
-        {itens.map((item, index) => (
-          <div key={index} style={{ display: "flex", gap: "8px", marginBottom: "8px", alignItems: "center" }}>
-            <select
-              value={item.produto_id}
-              onChange={(e) => atualizarItem(index, "produto_id", e.target.value)}
-              style={{ ...estiloInput, flex: 2 }}
-            >
-              <option value="">Selecione o produto...</option>
-              {produtos.map((p) => (
-                <option key={p.id} value={p.id}>{p.nome} — R$ {Number(p.preco).toFixed(2)} (estoque: {p.quantidade_estoque})</option>
+      <form onSubmit={handleSubmit} className="card">
+        <h2>Nova venda</h2>
+        <div className="form-grid">
+          <label className="campo">
+            Cliente *
+            <select className="input" value={clienteId} onChange={(e) => setClienteId(e.target.value)}>
+              <option value="">Selecione...</option>
+              {clientes.map((c) => (
+                <option key={c.id} value={c.id}>{c.nome}</option>
               ))}
             </select>
-            <input
-              type="number"
-              min="1"
-              value={item.quantidade}
-              onChange={(e) => atualizarItem(index, "quantidade", e.target.value)}
-              style={{ ...estiloInput, flex: 1 }}
-            />
-            {itens.length > 1 && (
-              <button type="button" onClick={() => removerLinhaItem(index)}>Remover</button>
+          </label>
+          <label className="campo">
+            Forma de pagamento *
+            <select className="input" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+              <option value="a_vista">À vista</option>
+              <option value="fiado">Fiado</option>
+            </select>
+          </label>
+        </div>
+
+        <h3>Produtos</h3>
+        {itens.map((item, indice) => (
+          <div key={indice} className="linha-item">
+            <label className="campo">
+              Produto
+              <select className="input" value={item.produto_id} onChange={(e) => atualizarItem(indice, "produto_id", e.target.value)}>
+                <option value="">Selecione...</option>
+                {produtosDisponiveis.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.nome} — {moeda(p.preco)} (estoque: {p.quantidade_estoque})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="campo">
+              Qtd.
+              <input
+                className="input"
+                type="number"
+                min="1"
+                step="1"
+                value={item.quantidade}
+                onChange={(e) => atualizarItem(indice, "quantidade", e.target.value)}
+              />
+            </label>
+            {itens.length > 1 ? (
+              <button type="button" className="btn btn-pequeno btn-perigo" onClick={() => removerLinha(indice)}>Remover</button>
+            ) : (
+              <span />
             )}
           </div>
         ))}
-        <button type="button" onClick={adicionarLinhaItem} style={{ marginBottom: "16px" }}>
-          + Adicionar produto
-        </button>
+        <button type="button" className="btn btn-pequeno" onClick={adicionarLinha}>+ Adicionar produto</button>
 
-        <p><strong>Total estimado: R$ {calcularTotal().toFixed(2)}</strong></p>
+        <p className="total-venda"><strong>Total: {moeda(calcularTotal())}</strong></p>
 
-        {erro && <p style={{ color: "#C0392B" }}>{erro}</p>}
+        {erro && <div className="msg-erro">{erro}</div>}
+        {sucesso && <div className="msg-sucesso">{sucesso}</div>}
 
-        <button type="submit" disabled={enviando}>
+        <button type="submit" className="btn btn-primario" disabled={enviando}>
           {enviando ? "Registrando..." : "Registrar venda"}
         </button>
       </form>
 
-      <h2>Vendas registradas</h2>
-      {carregando ? (
-        <p>Carregando...</p>
-      ) : vendas.length === 0 ? (
-        <p>Nenhuma venda registrada ainda.</p>
-      ) : (
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr>
-              <th style={estiloTh}>Cliente</th>
-              <th style={estiloTh}>Tipo</th>
-              <th style={estiloTh}>Total</th>
-              <th style={estiloTh}>Status</th>
-              <th style={estiloTh}>Data</th>
-            </tr>
-          </thead>
-          <tbody>
-            {vendas.map((v) => (
-              <tr key={v.id}>
-                <td style={estiloTd}>{v.cliente_nome}</td>
-                <td style={estiloTd}>{v.tipo === "a_vista" ? "À vista" : "Fiado"}</td>
-                <td style={estiloTd}>R$ {Number(v.valor_total).toFixed(2)}</td>
-                <td style={estiloTd}>{v.status === "quitado" ? "Quitado" : "Em aberto"}</td>
-                <td style={estiloTd}>{new Date(v.data_venda).toLocaleDateString("pt-BR")}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+      <div className="card">
+        <h2>Últimas vendas</h2>
+        {carregando ? (
+          <p className="vazio">Carregando...</p>
+        ) : vendas.length === 0 ? (
+          <p className="vazio">Nenhuma venda registrada ainda.</p>
+        ) : (
+          <>
+            <div className="tabela-wrap">
+              <table className="tabela">
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Itens</th>
+                    <th>Tipo</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {vendas.slice(0, 10).map((v) => (
+                    <tr key={v.id}>
+                      <td>{data(v.data_venda)}</td>
+                      <td>{v.cliente_nome}</td>
+                      <td>
+                        <ul className="lista-itens">
+                          {v.itens.map((item, i) => (
+                            <li key={i}>{item.quantidade}x {item.produto_nome}</li>
+                          ))}
+                        </ul>
+                      </td>
+                      <td>{v.tipo === "a_vista" ? "À vista" : "Fiado"}</td>
+                      <td>{moeda(v.valor_total)}</td>
+                      <td>
+                        {v.status === "quitado" ? (
+                          <span className="badge badge-ok">Quitado</span>
+                        ) : (
+                          <span className="badge badge-aviso">Em aberto</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            {vendas.length > 10 && (
+              <p className="subtitulo" style={{ marginTop: "12px" }}>
+                Mostrando as 10 mais recentes. Veja todas na aba <Link to="/historico">Histórico</Link>.
+              </p>
+            )}
+          </>
+        )}
+      </div>
+    </Layout>
   );
 }
-
-const estiloInput = { display: "block", width: "100%", padding: "8px", marginTop: "4px", border: "1px solid #ccc", borderRadius: "4px", boxSizing: "border-box" };
-const estiloTh = { textAlign: "left", borderBottom: "2px solid #ddd", padding: "8px" };
-const estiloTd = { borderBottom: "1px solid #eee", padding: "8px" };

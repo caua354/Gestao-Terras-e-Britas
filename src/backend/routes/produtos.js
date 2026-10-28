@@ -5,19 +5,49 @@ import { autenticar } from "../middleware/autenticar.js";
 const router = Router();
 router.use(autenticar);
 
-router.post("/produtos", async (req, res) => {
-  const { nome, preco, quantidade_estoque, estoque_minimo, foto_url, descricao } = req.body;
+// Valida e normaliza o corpo de criação/edição de produto
+function validarProduto(body) {
+  const { nome, preco, quantidade_estoque, estoque_minimo, foto_url, descricao } = body;
 
-  if (!nome || preco === undefined || quantidade_estoque === undefined) {
-    return res.status(400).json({ erro: "Nome, preço e quantidade são obrigatórios." });
+  if (!nome || !String(nome).trim()) {
+    return { erro: "Nome é obrigatório." };
   }
+  const precoNum = Number(preco);
+  if (preco === undefined || preco === "" || Number.isNaN(precoNum) || precoNum < 0) {
+    return { erro: "Preço inválido." };
+  }
+  const qtdNum = Number(quantidade_estoque);
+  if (quantidade_estoque === undefined || quantidade_estoque === "" || !Number.isInteger(qtdNum) || qtdNum < 0) {
+    return { erro: "Quantidade deve ser um número inteiro maior ou igual a zero." };
+  }
+  const minimoNum = estoque_minimo === undefined || estoque_minimo === "" ? 5 : Number(estoque_minimo);
+  if (!Number.isInteger(minimoNum) || minimoNum < 0) {
+    return { erro: "Estoque mínimo inválido." };
+  }
+
+  return {
+    dados: {
+      nome: String(nome).trim(),
+      preco: precoNum,
+      quantidade_estoque: qtdNum,
+      estoque_minimo: minimoNum,
+      foto_url: foto_url ? String(foto_url).trim() : null,
+      descricao: descricao ? String(descricao).trim() : null
+    }
+  };
+}
+
+// RF01 — Cadastro de produto
+router.post("/produtos", async (req, res) => {
+  const { erro, dados } = validarProduto(req.body);
+  if (erro) return res.status(400).json({ erro });
 
   try {
     const resultado = await query(
       `INSERT INTO produtos (usuario_id, nome, descricao, preco, quantidade_estoque, estoque_minimo, foto_url)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
        RETURNING *`,
-      [req.usuarioId, nome, descricao || null, preco, quantidade_estoque, estoque_minimo ?? 5, foto_url || null]
+      [req.usuarioId, dados.nome, dados.descricao, dados.preco, dados.quantidade_estoque, dados.estoque_minimo, dados.foto_url]
     );
     return res.status(201).json(resultado.rows[0]);
   } catch (err) {
@@ -26,7 +56,7 @@ router.post("/produtos", async (req, res) => {
   }
 });
 
-// RF09 — Task: Implementar lógica de verificação de estoque baixo no back-end
+// RF01 + RF09 — Listagem (cada comerciante só vê os próprios produtos) com flag de estoque baixo
 router.get("/produtos", async (req, res) => {
   try {
     const resultado = await query(
@@ -41,9 +71,10 @@ router.get("/produtos", async (req, res) => {
   }
 });
 
-// Task — Implementar edição de produto
+// RF01 — Edição
 router.put("/produtos/:id", async (req, res) => {
-  const { nome, preco, quantidade_estoque, estoque_minimo, foto_url, descricao } = req.body;
+  const { erro, dados } = validarProduto(req.body);
+  if (erro) return res.status(400).json({ erro });
 
   try {
     const resultado = await query(
@@ -51,7 +82,7 @@ router.put("/produtos/:id", async (req, res) => {
        SET nome = $1, preco = $2, quantidade_estoque = $3, estoque_minimo = $4, foto_url = $5, descricao = $6
        WHERE id = $7 AND usuario_id = $8
        RETURNING *`,
-      [nome, preco, quantidade_estoque, estoque_minimo, foto_url || null, descricao || null, req.params.id, req.usuarioId]
+      [dados.nome, dados.preco, dados.quantidade_estoque, dados.estoque_minimo, dados.foto_url, dados.descricao, req.params.id, req.usuarioId]
     );
     if (resultado.rows.length === 0) {
       return res.status(404).json({ erro: "Produto não encontrado." });
@@ -63,7 +94,7 @@ router.put("/produtos/:id", async (req, res) => {
   }
 });
 
-// Task — Implementar exclusão de produto
+// RF01 — Exclusão
 router.delete("/produtos/:id", async (req, res) => {
   try {
     const resultado = await query(
@@ -75,11 +106,11 @@ router.delete("/produtos/:id", async (req, res) => {
     }
     return res.status(204).send();
   } catch (err) {
-    console.error(err);
-    // Erro comum aqui: produto já usado em alguma venda (FK) — não pode ser excluído
+    // Produto já usado em alguma venda (chave estrangeira): não pode ser excluído
     if (err.code === "23503") {
       return res.status(409).json({ erro: "Produto não pode ser excluído: já está vinculado a vendas registradas." });
     }
+    console.error(err);
     return res.status(500).json({ erro: "Erro interno ao excluir produto." });
   }
 });

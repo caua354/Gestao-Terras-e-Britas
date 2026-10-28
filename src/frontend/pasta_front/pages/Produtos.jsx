@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import Layout from "../components/Layout";
 import { listarProdutos, criarProduto, atualizarProduto, excluirProduto } from "../services/produtos";
+import { moeda } from "../utils/formatar";
 
 const FORM_VAZIO = { nome: "", preco: "", quantidade_estoque: "", estoque_minimo: "5", foto_url: "" };
 
@@ -9,11 +10,11 @@ export default function Produtos() {
   const [carregando, setCarregando] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
+  const [sucesso, setSucesso] = useState("");
   const [form, setForm] = useState(FORM_VAZIO);
   const [editandoId, setEditandoId] = useState(null);
 
   async function carregarProdutos() {
-    setCarregando(true);
     try {
       setProdutos(await listarProdutos());
     } catch (err) {
@@ -27,7 +28,13 @@ export default function Produtos() {
     carregarProdutos();
   }, []);
 
+  function atualizar(campo, valor) {
+    setForm({ ...form, [campo]: valor });
+  }
+
   function iniciarEdicao(produto) {
+    setErro("");
+    setSucesso("");
     setEditandoId(produto.id);
     setForm({
       nome: produto.nome,
@@ -36,6 +43,7 @@ export default function Produtos() {
       estoque_minimo: produto.estoque_minimo,
       foto_url: produto.foto_url || ""
     });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function cancelarEdicao() {
@@ -46,8 +54,9 @@ export default function Produtos() {
   async function handleSubmit(e) {
     e.preventDefault();
     setErro("");
+    setSucesso("");
 
-    if (!form.nome || !form.preco || !form.quantidade_estoque) {
+    if (!form.nome || form.preco === "" || form.quantidade_estoque === "") {
       setErro("Nome, preço e quantidade são obrigatórios.");
       return;
     }
@@ -56,7 +65,7 @@ export default function Produtos() {
       nome: form.nome,
       preco: Number(form.preco),
       quantidade_estoque: Number(form.quantidade_estoque),
-      estoque_minimo: Number(form.estoque_minimo) || 5,
+      estoque_minimo: form.estoque_minimo === "" ? 5 : Number(form.estoque_minimo),
       foto_url: form.foto_url || null
     };
 
@@ -64,8 +73,10 @@ export default function Produtos() {
     try {
       if (editandoId) {
         await atualizarProduto(editandoId, payload);
+        setSucesso("Produto atualizado.");
       } else {
         await criarProduto(payload);
+        setSucesso("Produto cadastrado.");
       }
       cancelarEdicao();
       await carregarProdutos();
@@ -76,11 +87,13 @@ export default function Produtos() {
     }
   }
 
-  async function handleExcluir(id) {
-    if (!confirm("Tem certeza que deseja excluir este produto?")) return;
+  async function handleExcluir(produto) {
+    if (!window.confirm(`Excluir o produto "${produto.nome}"?`)) return;
     setErro("");
+    setSucesso("");
     try {
-      await excluirProduto(id);
+      await excluirProduto(produto.id);
+      setSucesso("Produto excluído.");
       await carregarProdutos();
     } catch (err) {
       setErro(err.message);
@@ -88,84 +101,92 @@ export default function Produtos() {
   }
 
   return (
-    <div style={{ padding: "32px", maxWidth: "700px" }}>
-      <Link to="/painel">&larr; Voltar ao painel</Link>
+    <Layout>
       <h1>Produtos</h1>
+      <p className="subtitulo">Controle do seu estoque e do que aparece no catálogo</p>
 
-      <form onSubmit={handleSubmit} style={{ marginBottom: "32px" }}>
-        <div style={{ display: "grid", gap: "12px", marginBottom: "12px" }}>
-          <label>
+      <form onSubmit={handleSubmit} className="card">
+        <h2>{editandoId ? "Editar produto" : "Novo produto"}</h2>
+        <div className="form-grid">
+          <label className="campo">
             Nome *
-            <input value={form.nome} onChange={(e) => setForm({ ...form, nome: e.target.value })} style={estiloInput} />
+            <input className="input" value={form.nome} onChange={(e) => atualizar("nome", e.target.value)} />
           </label>
-          <label>
+          <label className="campo">
             Preço (R$) *
-            <input type="number" step="0.01" value={form.preco} onChange={(e) => setForm({ ...form, preco: e.target.value })} style={estiloInput} />
+            <input className="input" type="number" step="0.01" min="0" value={form.preco} onChange={(e) => atualizar("preco", e.target.value)} />
           </label>
-          <label>
+          <label className="campo">
             Quantidade em estoque *
-            <input type="number" value={form.quantidade_estoque} onChange={(e) => setForm({ ...form, quantidade_estoque: e.target.value })} style={estiloInput} />
+            <input className="input" type="number" min="0" step="1" value={form.quantidade_estoque} onChange={(e) => atualizar("quantidade_estoque", e.target.value)} />
           </label>
-          <label>
-            Estoque mínimo (para alerta)
-            <input type="number" value={form.estoque_minimo} onChange={(e) => setForm({ ...form, estoque_minimo: e.target.value })} style={estiloInput} />
+          <label className="campo">
+            Estoque mínimo <span className="dica">— avisa quando chegar nesse valor</span>
+            <input className="input" type="number" min="0" step="1" value={form.estoque_minimo} onChange={(e) => atualizar("estoque_minimo", e.target.value)} />
           </label>
-          <label>
-            URL da foto (opcional)
-            <input value={form.foto_url} onChange={(e) => setForm({ ...form, foto_url: e.target.value })} style={estiloInput} />
+          <label className="campo">
+            URL da foto <span className="dica">— opcional</span>
+            <input className="input" value={form.foto_url} onChange={(e) => atualizar("foto_url", e.target.value)} placeholder="https://..." />
           </label>
         </div>
 
-        {erro && <p style={{ color: "#C0392B" }}>{erro}</p>}
+        {erro && <div className="msg-erro">{erro}</div>}
+        {sucesso && <div className="msg-sucesso">{sucesso}</div>}
 
-        <button type="submit" disabled={enviando}>
-          {enviando ? "Salvando..." : editandoId ? "Salvar edição" : "Cadastrar produto"}
-        </button>
-        {editandoId && (
-          <button type="button" onClick={cancelarEdicao} style={{ marginLeft: "8px" }}>
-            Cancelar
+        <div className="acoes">
+          <button type="submit" className="btn btn-primario" disabled={enviando}>
+            {enviando ? "Salvando..." : editandoId ? "Salvar edição" : "Cadastrar produto"}
           </button>
-        )}
+          {editandoId && (
+            <button type="button" className="btn" onClick={cancelarEdicao}>Cancelar</button>
+          )}
+        </div>
       </form>
 
-      <h2>Produtos cadastrados</h2>
-      {carregando ? (
-        <p>Carregando...</p>
-      ) : produtos.length === 0 ? (
-        <p>Nenhum produto cadastrado ainda.</p>
-      ) : (
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr>
-              <th style={estiloTh}>Nome</th>
-              <th style={estiloTh}>Preço</th>
-              <th style={estiloTh}>Estoque</th>
-              <th style={estiloTh}>Situação</th>
-              <th style={estiloTh}>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {produtos.map((p) => (
-              <tr key={p.id}>
-                <td style={estiloTd}>{p.nome}</td>
-                <td style={estiloTd}>R$ {Number(p.preco).toFixed(2)}</td>
-                <td style={estiloTd}>{p.quantidade_estoque}</td>
-                <td style={estiloTd}>
-                  {p.estoque_baixo ? <span style={{ color: "#C0392B", fontWeight: "bold" }}>⚠ Estoque baixo</span> : "OK"}
-                </td>
-                <td style={estiloTd}>
-                  <button onClick={() => iniciarEdicao(p)}>Editar</button>{" "}
-                  <button onClick={() => handleExcluir(p.id)}>Excluir</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-    </div>
+      <div className="card">
+        <h2>Produtos cadastrados</h2>
+        {carregando ? (
+          <p className="vazio">Carregando...</p>
+        ) : produtos.length === 0 ? (
+          <p className="vazio">Nenhum produto cadastrado ainda.</p>
+        ) : (
+          <div className="tabela-wrap">
+            <table className="tabela">
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Preço</th>
+                  <th>Estoque</th>
+                  <th>Situação</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {produtos.map((p) => (
+                  <tr key={p.id}>
+                    <td>{p.nome}</td>
+                    <td>{moeda(p.preco)}</td>
+                    <td>{p.quantidade_estoque}</td>
+                    <td>
+                      {p.estoque_baixo ? (
+                        <span className="badge badge-aviso">⚠ Estoque baixo</span>
+                      ) : (
+                        <span className="badge badge-ok">OK</span>
+                      )}
+                    </td>
+                    <td>
+                      <div className="acoes">
+                        <button className="btn btn-pequeno" onClick={() => iniciarEdicao(p)}>Editar</button>
+                        <button className="btn btn-pequeno btn-perigo" onClick={() => handleExcluir(p)}>Excluir</button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </Layout>
   );
 }
-
-const estiloInput = { display: "block", width: "100%", padding: "8px", marginTop: "4px", border: "1px solid #ccc", borderRadius: "4px", boxSizing: "border-box" };
-const estiloTh = { textAlign: "left", borderBottom: "2px solid #ddd", padding: "8px" };
-const estiloTd = { borderBottom: "1px solid #eee", padding: "8px" };

@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
 
-// Task: Criar middleware de proteção de rotas do painel interno
+// Protege as rotas do painel interno: exige um token válido no cabeçalho Authorization
 export function autenticar(req, res, next) {
   const authHeader = req.headers.authorization;
 
@@ -12,7 +12,7 @@ export function autenticar(req, res, next) {
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.usuarioId = payload.usuarioId; // disponível em todas as rotas protegidas
+    req.usuarioId = payload.usuarioId;
     next();
   } catch (err) {
     return res.status(401).json({ erro: "Token inválido ou expirado." });
