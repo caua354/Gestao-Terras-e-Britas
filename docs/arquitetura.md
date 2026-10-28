@@ -1,10 +1,10 @@
 # Arquitetura
 
-Este documento descreve a arquitetura técnica definida para o SGCC (Sistema de Gestão de Comércio e Cobrança), após a definição oficial da stack pela equipe (ver [ADR-0001](decisoes/ADR-0001-stack-tecnologica.md)).
+Este documento descreve a arquitetura técnica definida para o SGCC (Sistema de Gestão de Comércio), após a definição oficial da stack pela equipe (ver [ADR-0001](decisoes/ADR-0001-stack-tecnologica.md)).
 
 ## Contexto técnico
 
-O SGCC é um projeto acadêmico (Projeto Integrador II) desenvolvido por uma equipe iniciante em desenvolvimento web, com prazo até 26/11/2026 para a entrega do software completo. A solução precisa atender dois canais de uso — um painel interno para o comerciante e um catálogo público para o cliente final — com baixo custo operacional (hospedagem gratuita) e arquitetura simples o suficiente para ser mantida por uma equipe de 4 pessoas em um semestre. Não há integração com sistemas de pagamento nem com APIs pagas nesta fase; a comunicação com o cliente final ocorre via WhatsApp.
+O Sistema de Gerenciamento e Catálogo Web é um projeto acadêmico (Projeto Integrador II) desenvolvido por uma equipe iniciante em desenvolvimento web, com prazo até 26/11/2026 para a entrega do software completo. A solução precisa atender dois canais de uso — um painel interno para o comerciante e um catálogo público para o cliente final — com baixo custo operacional (hospedagem gratuita) e arquitetura simples o suficiente para ser mantida por uma equipe de 4 pessoas em um semestre. Não há integração com sistemas de pagamento nem com APIs pagas nesta fase; a comunicação com o cliente final ocorre via WhatsApp.
 
 ## Componentes
 
@@ -48,64 +48,78 @@ Não há, até o momento, integração com gateways de pagamento, ERPs externos 
 
 Os dados tratados pelo sistema envolvem informações de comerciantes (usuários), clientes, produtos, vendas e pagamentos — incluindo dados financeiros (saldo devedor). O acesso ao banco é feito exclusivamente pela API, o que garante um único ponto de validação e controle de integridade. O saldo devedor de um cliente **não é armazenado diretamente**: é calculado a partir da soma das vendas fiadas em aberto menos os pagamentos registrados, evitando inconsistência entre tabelas. Dados de clientes seguem os princípios da LGPD (uso restrito à finalidade comercial do comerciante que os cadastrou).
 
-```mermaid
-erDiagram
-    USUARIOS ||--o{ CLIENTES : "(1,1) cadastra (0,n)"
-    USUARIOS ||--o{ PRODUTOS : "(1,1) possui (0,n)"
-    USUARIOS ||--o{ VENDAS : "(1,1) gerencia (0,n)"
-    CLIENTES ||--o{ VENDAS : "(1,1) realiza (0,n)"
-    PRODUTOS ||--o{ VENDAS : "(1,1) contem (0,n)"
-    VENDAS ||--o{ PAGAMENTOS : "(1,1) recebe (0,n)"
+Uma venda pode conter **um ou mais produtos**, cada um com sua própria quantidade e preço unitário — por isso a relação entre vendas e produtos passa por uma tabela associativa (`itens_venda`), em vez de uma venda se referir a um único produto diretamente. Isso é necessário para atender o RF07 (compra com múltiplos itens no catálogo) e o cenário real de uma compra de mercadinho, onde o cliente normalmente leva mais de um produto por vez.
 
-    USUARIOS {
-        int id PK
-        varchar_120 nome
-        varchar_150 email
-        varchar_255 senha_hash
-        varchar_20 telefone
-        timestamp criado_em
+```mermaid
+classDiagram
+    USUARIOS "(1,1)" -- "(0,n)" CLIENTES : cadastra
+    USUARIOS "(1,1)" -- "(0,n)" PRODUTOS : possui
+    USUARIOS "(1,1)" -- "(0,n)" VENDAS : gerencia
+    CLIENTES "(1,1)" -- "(0,n)" VENDAS : realiza
+    VENDAS "(1,1)" -- "(0,n)" ITENS_VENDA : contem
+    PRODUTOS "(1,1)" -- "(0,n)" ITENS_VENDA : gera
+    VENDAS "(1,1)" -- "(0,n)" PAGAMENTOS : recebe
+
+    class USUARIOS {
+        +int id PK
+        +varchar_120 nome
+        +varchar_150 email
+        +varchar_255 senha_hash
+        +varchar_20 telefone
+        +timestamp criado_em
     }
-    CLIENTES {
-        int id PK
-        int usuario_id FK
-        varchar_120 nome
-        varchar_20 telefone
-        varchar_200 endereco
-        timestamp criado_em
+
+    class CLIENTES {
+        +int id PK
+        +int usuario_id FK
+        +varchar_120 nome
+        +varchar_20 telefone
+        +varchar_200 endereco
+        +timestamp criado_em
     }
-    PRODUTOS {
-        int id PK
-        int usuario_id FK
-        varchar_120 nome
-        text descricao
-        decimal_10_2 preco
-        int quantidade_estoque
-        int estoque_minimo
-        varchar_255 foto_url
+
+    class PRODUTOS {
+        +int id PK
+        +int usuario_id FK
+        +varchar_120 nome
+        +text descricao
+        +decimal_10_2 preco
+        +int quantidade_estoque
+        +int estoque_minimo
+        +varchar_255 foto_url
     }
-    VENDAS {
-        int id PK
-        int usuario_id FK
-        int cliente_id FK
-        int produto_id FK
-        int quantidade
-        decimal_10_2 preco_unitario
-        varchar_10 tipo
-        decimal_10_2 valor_total
-        varchar_15 status
-        timestamp data_venda
+
+    class VENDAS {
+        +int id PK
+        +int usuario_id FK
+        +int cliente_id FK
+        +varchar_10 tipo
+        +decimal_10_2 valor_total
+        +varchar_15 status
+        +timestamp data_venda
     }
-    PAGAMENTOS {
-        int id PK
-        int venda_id FK
-        decimal_10_2 valor
-        timestamp data_pagamento
+
+    class ITENS_VENDA {
+        +int id PK
+        +int venda_id FK
+        +int produto_id FK
+        +int quantidade
+        +decimal_10_2 preco_unitario
+    }
+
+    class PAGAMENTOS {
+        +int id PK
+        +int venda_id FK
+        +decimal_10_2 valor
+        +timestamp data_pagamento
     }
 ```
 
 ## Decisões técnicas
 
 A escolha da stack (React + Node.js/Express + PostgreSQL) e das plataformas de hospedagem (Vercel + Render/Railway) está registrada e justificada em [ADR-0001 — Escolha da stack tecnológica](decisoes/ADR-0001-stack-tecnologica.md), com os critérios de custo, dificuldade e qualidade considerados.
+
+A modelagem com tabela `itens_venda` (em vez de um único produto por venda) é uma decisão técnica derivada diretamente do RF07 e não exigiu um ADR próprio, por não alterar escopo, processo ou integração — apenas corrige uma simplificação indevida de uma versão anterior do modelo.
 
 ## Riscos
 
