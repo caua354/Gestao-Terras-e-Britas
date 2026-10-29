@@ -5,9 +5,12 @@ import { autenticar } from "../middleware/autenticar.js";
 const router = Router();
 router.use(autenticar);
 
+// Unidades de medida aceitas (materiais de construção e serviços por hora)
+export const UNIDADES = ["un", "m3", "t", "viagem", "saco", "hora"];
+
 // Valida e normaliza o corpo de criação/edição de produto
 function validarProduto(body) {
-  const { nome, preco, quantidade_estoque, estoque_minimo, foto_url, descricao } = body;
+  const { nome, preco, quantidade_estoque, estoque_minimo, foto_url, descricao, unidade } = body;
 
   if (!nome || !String(nome).trim()) {
     return { erro: "Nome é obrigatório." };
@@ -25,6 +28,11 @@ function validarProduto(body) {
     return { erro: "Estoque mínimo inválido." };
   }
 
+  const unidadeFinal = unidade === undefined || unidade === "" ? "un" : String(unidade);
+  if (!UNIDADES.includes(unidadeFinal)) {
+    return { erro: "Unidade de medida inválida." };
+  }
+
   return {
     dados: {
       nome: String(nome).trim(),
@@ -32,7 +40,8 @@ function validarProduto(body) {
       quantidade_estoque: qtdNum,
       estoque_minimo: minimoNum,
       foto_url: foto_url ? String(foto_url).trim() : null,
-      descricao: descricao ? String(descricao).trim() : null
+      descricao: descricao ? String(descricao).trim() : null,
+      unidade: unidadeFinal
     }
   };
 }
@@ -44,10 +53,10 @@ router.post("/produtos", async (req, res) => {
 
   try {
     const resultado = await query(
-      `INSERT INTO produtos (usuario_id, nome, descricao, preco, quantidade_estoque, estoque_minimo, foto_url)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO produtos (usuario_id, nome, descricao, preco, quantidade_estoque, estoque_minimo, foto_url, unidade)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING *`,
-      [req.usuarioId, dados.nome, dados.descricao, dados.preco, dados.quantidade_estoque, dados.estoque_minimo, dados.foto_url]
+      [req.usuarioId, dados.nome, dados.descricao, dados.preco, dados.quantidade_estoque, dados.estoque_minimo, dados.foto_url, dados.unidade]
     );
     return res.status(201).json(resultado.rows[0]);
   } catch (err) {
@@ -79,10 +88,10 @@ router.put("/produtos/:id", async (req, res) => {
   try {
     const resultado = await query(
       `UPDATE produtos
-       SET nome = $1, preco = $2, quantidade_estoque = $3, estoque_minimo = $4, foto_url = $5, descricao = $6
-       WHERE id = $7 AND usuario_id = $8
+       SET nome = $1, preco = $2, quantidade_estoque = $3, estoque_minimo = $4, foto_url = $5, descricao = $6, unidade = $7
+       WHERE id = $8 AND usuario_id = $9
        RETURNING *`,
-      [dados.nome, dados.preco, dados.quantidade_estoque, dados.estoque_minimo, dados.foto_url, dados.descricao, req.params.id, req.usuarioId]
+      [dados.nome, dados.preco, dados.quantidade_estoque, dados.estoque_minimo, dados.foto_url, dados.descricao, dados.unidade, req.params.id, req.usuarioId]
     );
     if (resultado.rows.length === 0) {
       return res.status(404).json({ erro: "Produto não encontrado." });

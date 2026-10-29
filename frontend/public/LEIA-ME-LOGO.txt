@@ -1,0 +1,10 @@
+LOGO DA EMPRESA
+
+Coloque aqui, nesta pasta (frontend/public), o arquivo da logo da Terras e Britas
+com o nome exato:  logo.png
+
+- Fundo transparente (PNG) funciona melhor.
+- Altura sugerida: 120 px ou mais.
+- Se o arquivo não existir, o site mostra "Terras e Britas" em texto no lugar da logo.
+
+Depois de colocar o arquivo, faça commit dele junto com o resto.

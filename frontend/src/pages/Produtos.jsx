@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import { listarProdutos, criarProduto, atualizarProduto, excluirProduto } from "../services/produtos";
-import { moeda } from "../utils/formatar";
+import { UNIDADES, quantidadeComUnidade, precoPorUnidade } from "../utils/formatar";
 
-const FORM_VAZIO = { nome: "", preco: "", quantidade_estoque: "", estoque_minimo: "5", foto_url: "" };
+const FORM_VAZIO = { nome: "", preco: "", quantidade_estoque: "", estoque_minimo: "5", unidade: "un", descricao: "", foto_url: "" };
 
 export default function Produtos() {
   const [produtos, setProdutos] = useState([]);
@@ -41,6 +41,8 @@ export default function Produtos() {
       preco: produto.preco,
       quantidade_estoque: produto.quantidade_estoque,
       estoque_minimo: produto.estoque_minimo,
+      unidade: produto.unidade || "un",
+      descricao: produto.descricao || "",
       foto_url: produto.foto_url || ""
     });
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -66,6 +68,8 @@ export default function Produtos() {
       preco: Number(form.preco),
       quantidade_estoque: Number(form.quantidade_estoque),
       estoque_minimo: form.estoque_minimo === "" ? 5 : Number(form.estoque_minimo),
+      unidade: form.unidade,
+      descricao: form.descricao || null,
       foto_url: form.foto_url || null
     };
 
@@ -73,10 +77,10 @@ export default function Produtos() {
     try {
       if (editandoId) {
         await atualizarProduto(editandoId, payload);
-        setSucesso("Produto atualizado.");
+        setSucesso("Material atualizado.");
       } else {
         await criarProduto(payload);
-        setSucesso("Produto cadastrado.");
+        setSucesso("Material cadastrado.");
       }
       cancelarEdicao();
       await carregarProdutos();
@@ -88,12 +92,12 @@ export default function Produtos() {
   }
 
   async function handleExcluir(produto) {
-    if (!window.confirm(`Excluir o produto "${produto.nome}"?`)) return;
+    if (!window.confirm(`Excluir o material "${produto.nome}"?`)) return;
     setErro("");
     setSucesso("");
     try {
       await excluirProduto(produto.id);
-      setSucesso("Produto excluído.");
+      setSucesso("Material excluído.");
       await carregarProdutos();
     } catch (err) {
       setErro(err.message);
@@ -102,11 +106,11 @@ export default function Produtos() {
 
   return (
     <Layout>
-      <h1>Produtos</h1>
-      <p className="subtitulo">Controle do seu estoque e do que aparece no catálogo</p>
+      <h1>Materiais</h1>
+      <p className="subtitulo">Estoque de materiais e serviços que aparecem no catálogo</p>
 
       <form onSubmit={handleSubmit} className="card">
-        <h2>{editandoId ? "Editar produto" : "Novo produto"}</h2>
+        <h2>{editandoId ? "Editar material" : "Novo material"}</h2>
         <div className="form-grid">
           <label className="campo">
             Nome *
@@ -117,12 +121,24 @@ export default function Produtos() {
             <input className="input" type="number" step="0.01" min="0" value={form.preco} onChange={(e) => atualizar("preco", e.target.value)} />
           </label>
           <label className="campo">
-            Quantidade em estoque *
+            Vendido por *
+            <select className="input" value={form.unidade} onChange={(e) => atualizar("unidade", e.target.value)}>
+              {UNIDADES.map((u) => (
+                <option key={u.valor} value={u.valor}>{u.nome}</option>
+              ))}
+            </select>
+          </label>
+          <label className="campo">
+            Quantidade em estoque * <span className="dica">— na unidade escolhida</span>
             <input className="input" type="number" min="0" step="1" value={form.quantidade_estoque} onChange={(e) => atualizar("quantidade_estoque", e.target.value)} />
           </label>
           <label className="campo">
             Estoque mínimo <span className="dica">— avisa quando chegar nesse valor</span>
             <input className="input" type="number" min="0" step="1" value={form.estoque_minimo} onChange={(e) => atualizar("estoque_minimo", e.target.value)} />
+          </label>
+          <label className="campo">
+            Descrição <span className="dica">— aparece no catálogo</span>
+            <input className="input" value={form.descricao} onChange={(e) => atualizar("descricao", e.target.value)} placeholder="Ex.: Brita 1, entrega por caminhão" />
           </label>
           <label className="campo">
             URL da foto <span className="dica">— opcional</span>
@@ -135,7 +151,7 @@ export default function Produtos() {
 
         <div className="acoes">
           <button type="submit" className="btn btn-primario" disabled={enviando}>
-            {enviando ? "Salvando..." : editandoId ? "Salvar edição" : "Cadastrar produto"}
+            {enviando ? "Salvando..." : editandoId ? "Salvar edição" : "Cadastrar material"}
           </button>
           {editandoId && (
             <button type="button" className="btn" onClick={cancelarEdicao}>Cancelar</button>
@@ -144,17 +160,17 @@ export default function Produtos() {
       </form>
 
       <div className="card">
-        <h2>Produtos cadastrados</h2>
+        <h2>Materiais cadastrados</h2>
         {carregando ? (
           <p className="vazio">Carregando...</p>
         ) : produtos.length === 0 ? (
-          <p className="vazio">Nenhum produto cadastrado ainda.</p>
+          <p className="vazio">Nenhum material cadastrado ainda.</p>
         ) : (
           <div className="tabela-wrap">
             <table className="tabela">
               <thead>
                 <tr>
-                  <th>Nome</th>
+                  <th>Material</th>
                   <th>Preço</th>
                   <th>Estoque</th>
                   <th>Situação</th>
@@ -165,11 +181,11 @@ export default function Produtos() {
                 {produtos.map((p) => (
                   <tr key={p.id}>
                     <td>{p.nome}</td>
-                    <td>{moeda(p.preco)}</td>
-                    <td>{p.quantidade_estoque}</td>
+                    <td>{precoPorUnidade(p.preco, p.unidade)}</td>
+                    <td>{quantidadeComUnidade(p.quantidade_estoque, p.unidade)}</td>
                     <td>
                       {p.estoque_baixo ? (
-                        <span className="badge badge-aviso">⚠ Estoque baixo</span>
+                        <span className="badge badge-aviso">Estoque baixo</span>
                       ) : (
                         <span className="badge badge-ok">OK</span>
                       )}

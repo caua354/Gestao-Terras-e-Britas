@@ -4,7 +4,7 @@ import Layout from "../components/Layout";
 import { listarVendas, criarVenda } from "../services/vendas";
 import { listarClientes } from "../services/clientes";
 import { listarProdutos } from "../services/produtos";
-import { moeda, data } from "../utils/formatar";
+import { moeda, data, precoPorUnidade, quantidadeComUnidade } from "../utils/formatar";
 
 const ITEM_VAZIO = { produto_id: "", quantidade: 1 };
 
@@ -67,7 +67,7 @@ export default function Vendas() {
 
     const itensValidos = itens.filter((i) => i.produto_id && Number(i.quantidade) > 0);
     if (!clienteId || itensValidos.length === 0) {
-      setErro("Selecione um cliente e ao menos um produto com quantidade.");
+      setErro("Selecione um cliente e ao menos um material com quantidade.");
       return;
     }
 
@@ -93,12 +93,12 @@ export default function Vendas() {
   return (
     <Layout>
       <h1>Vendas</h1>
-      <p className="subtitulo">Registre vendas à vista ou fiadas, com um ou mais produtos</p>
+      <p className="subtitulo">Venda à vista ou fiado, com um ou mais materiais</p>
 
       {!carregando && (clientes.length === 0 || produtos.length === 0) && (
         <div className="alerta-estoque">
           Para registrar uma venda, é preciso ter pelo menos um{" "}
-          <Link to="/clientes">cliente</Link> e um <Link to="/produtos">produto</Link> cadastrados.
+          <Link to="/clientes">cliente</Link> e um <Link to="/produtos">material</Link> cadastrados.
         </div>
       )}
 
@@ -123,16 +123,16 @@ export default function Vendas() {
           </label>
         </div>
 
-        <h3>Produtos</h3>
+        <h3>Materiais</h3>
         {itens.map((item, indice) => (
           <div key={indice} className="linha-item">
             <label className="campo">
-              Produto
+              Material
               <select className="input" value={item.produto_id} onChange={(e) => atualizarItem(indice, "produto_id", e.target.value)}>
                 <option value="">Selecione...</option>
                 {produtosDisponiveis.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.nome} — {moeda(p.preco)} (estoque: {p.quantidade_estoque})
+                    {p.nome} — {precoPorUnidade(p.preco, p.unidade)} (estoque: {quantidadeComUnidade(p.quantidade_estoque, p.unidade)})
                   </option>
                 ))}
               </select>
@@ -155,7 +155,7 @@ export default function Vendas() {
             )}
           </div>
         ))}
-        <button type="button" className="btn btn-pequeno" onClick={adicionarLinha}>+ Adicionar produto</button>
+        <button type="button" className="btn btn-pequeno" onClick={adicionarLinha}>+ Adicionar material</button>
 
         <p className="total-venda"><strong>Total: {moeda(calcularTotal())}</strong></p>
 
@@ -195,7 +195,7 @@ export default function Vendas() {
                       <td>
                         <ul className="lista-itens">
                           {v.itens.map((item, i) => (
-                            <li key={i}>{item.quantidade}x {item.produto_nome}</li>
+                            <li key={i}>{quantidadeComUnidade(item.quantidade, item.unidade)} — {item.produto_nome}</li>
                           ))}
                         </ul>
                       </td>

@@ -1,7 +1,8 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import { limparSessao } from "../services/api";
+import Marca from "./Marca";
 
-// Estrutura comum das telas internas: barra de navegação + conteúdo
+// Estrutura comum das telas internas: faixa de segurança + barra de navegação + conteúdo
 export default function Layout({ children }) {
   const navigate = useNavigate();
 
@@ -14,10 +15,11 @@ export default function Layout({ children }) {
 
   return (
     <>
+      <div className="faixa" aria-hidden="true" />
       <nav className="navbar">
-        <span className="marca">SGCC</span>
+        <span className="marca"><Marca claro /></span>
         <NavLink to="/painel" className={classe}>Painel</NavLink>
-        <NavLink to="/produtos" className={classe}>Produtos</NavLink>
+        <NavLink to="/produtos" className={classe}>Materiais</NavLink>
         <NavLink to="/clientes" className={classe}>Clientes</NavLink>
         <NavLink to="/vendas" className={classe}>Vendas</NavLink>
         <NavLink to="/historico" className={classe}>Histórico</NavLink>

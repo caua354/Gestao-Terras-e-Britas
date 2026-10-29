@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login } from "../services/auth";
+import AuthLayout from "../components/AuthLayout";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -32,10 +33,10 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-pagina">
+    <AuthLayout>
       <form onSubmit={handleSubmit} className="card auth-card">
-        <h1>SGCC</h1>
-        <p className="subtitulo">Entre no painel do comerciante</p>
+        <h1>Entrar</h1>
+        <p className="subtitulo">Acesso ao painel de gestão</p>
 
         <div style={{ display: "grid", gap: "14px", marginBottom: "14px" }}>
           <label className="campo">
@@ -58,6 +59,6 @@ export default function Login() {
           Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
         </p>
       </form>
-    </div>
+    </AuthLayout>
   );
 }

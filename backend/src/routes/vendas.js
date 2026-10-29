@@ -140,6 +140,7 @@ router.get("/vendas", async (req, res) => {
            json_build_object(
              'produto_id', iv.produto_id,
              'produto_nome', pr.nome,
+             'unidade', pr.unidade,
              'quantidade', iv.quantidade,
              'preco_unitario', iv.preco_unitario
            )
