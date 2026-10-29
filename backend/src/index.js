@@ -8,6 +8,7 @@ import clientesRoutes from "./routes/clientes.js";
 import vendasRoutes from "./routes/vendas.js";
 import pagamentosRoutes from "./routes/pagamentos.js";
 import { autenticar } from "./middleware/autenticar.js";
+import { pool } from "./db/index.js";
 
 dotenv.config();
 
@@ -74,7 +75,19 @@ app.use((err, req, res, next) => {
   res.status(500).json({ erro: "Erro interno do servidor." });
 });
 
-const PORT = process.env.PORT || 3001;
-app.listen(PORT, () => {
-  console.log(`SGCC API rodando na porta ${PORT}`);
-});
+// Prepara o banco antes de aceitar requisições: garante a coluna de unidade de medida
+// (equivale a migrations/002_unidade_medida.sql e é seguro rodar várias vezes)
+async function iniciar() {
+  try {
+    await pool.query("ALTER TABLE produtos ADD COLUMN IF NOT EXISTS unidade VARCHAR(10) NOT NULL DEFAULT 'un'");
+  } catch (err) {
+    console.error("Não foi possível preparar o banco de dados (coluna 'unidade'):", err.message);
+    process.exit(1);
+  }
+  const PORT = process.env.PORT || 3001;
+  app.listen(PORT, () => {
+    console.log(`SGCC API rodando na porta ${PORT}`);
+  });
+}
+
+iniciar();

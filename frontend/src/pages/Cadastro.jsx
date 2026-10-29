@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { cadastrar, login } from "../services/auth";
+import AuthLayout from "../components/AuthLayout";
 
 export default function Cadastro() {
   const [form, setForm] = useState({ nome: "", email: "", telefone: "", senha: "" });
@@ -41,10 +42,10 @@ export default function Cadastro() {
   }
 
   return (
-    <div className="auth-pagina">
+    <AuthLayout>
       <form onSubmit={handleSubmit} className="card auth-card">
         <h1>Criar conta</h1>
-        <p className="subtitulo">Cadastre seu comércio no SGCC</p>
+        <p className="subtitulo">Cadastre o seu comércio para usar o painel e o catálogo</p>
 
         <div style={{ display: "grid", gap: "14px", marginBottom: "14px" }}>
           <label className="campo">
@@ -75,6 +76,6 @@ export default function Cadastro() {
           Já tem conta? <Link to="/login">Entrar</Link>
         </p>
       </form>
-    </div>
+    </AuthLayout>
   );
 }

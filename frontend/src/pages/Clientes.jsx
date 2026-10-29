@@ -76,7 +76,7 @@ export default function Clientes() {
 
   async function handleCopiarExtrato() {
     const ok = await copiarTexto(extrato.texto);
-    setSucesso(ok ? "Extrato copiado! Cole no WhatsApp para enviar." : "");
+    setSucesso(ok ? "Extrato copiado. Cole no WhatsApp para enviar." : "");
     if (!ok) setErro("Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.");
   }
 
@@ -127,7 +127,7 @@ export default function Clientes() {
   return (
     <Layout>
       <h1>Clientes</h1>
-      <p className="subtitulo">Cadastro, saldo devedor e cobrança</p>
+      <p className="subtitulo">Cadastro, saldo a receber e cobrança</p>
 
       <form onSubmit={handleSubmit} className="card">
         <h2>Novo cliente</h2>
@@ -225,7 +225,7 @@ export default function Clientes() {
                 <tr>
                   <th>Nome</th>
                   <th>Telefone</th>
-                  <th>Saldo devedor</th>
+                  <th>Saldo a receber</th>
                   <th>Ações</th>
                 </tr>
               </thead>

@@ -3,7 +3,7 @@
 Este pacote contém **o código inteiro e atualizado** do sistema, com todos os requisitos funcionais (RF01 a RF10):
 login e **cadastro de comerciante**, produtos (cadastrar, editar, excluir, alerta de estoque baixo), clientes, vendas com
 vários produtos, saldo devedor, pagamentos, extrato de cobrança (copiar ou enviar pelo WhatsApp), **histórico com filtros (RF10)**,
-catálogo público e compra via WhatsApp. O visual também foi refeito (menu de navegação, tabelas, cartões, responsivo para celular).
+catálogo público e compra via WhatsApp. O visual segue a identidade da empresa cliente **Terras e Britas Terraplanagem** (grafite, amarelo de máquina, faixa de segurança), com materiais vendidos por unidade de medida (m³, tonelada, viagem, saco, hora).
 
 ## 1. Como colocar no repositório
 
@@ -56,6 +56,18 @@ escrito no código: vem da variável `DATABASE_URL` do arquivo `.env` (e do pain
   recursos do PostgreSQL e teriam de ser reescritas, além de exigir um novo ADR e a atualização de `docs/arquitetura.md`.
   Não é recomendado perto da entrega.
 
+## 1.3 Identidade da empresa (Terras e Britas)
+
+- **Logo:** salve o arquivo da logo como `frontend/public/logo.png` (fundo transparente funciona melhor) e faça commit.
+  Sem o arquivo, o site mostra "Terras e Britas" em texto.
+- **Dados da empresa** (telefone, endereço, Instagram, textos dos serviços): edite só `frontend/src/empresa.js`.
+- **Unidade de medida:** cada material tem uma unidade (un, m³, t, viagem, saco, hora). A coluna `unidade` é criada
+  **automaticamente** quando o back-end inicia (equivale a `backend/migrations/002_unidade_medida.sql`), então não precisa
+  rodar nada à mão. Materiais antigos ficam como "un" e podem ser editados.
+- **Cadastre materiais reais** (ex.: Brita 1, Areia lavada, Aterro por m³ ou viagem) com descrição e foto, para o catálogo
+  ficar com a cara da empresa.
+- Os pedidos do catálogo vão para o WhatsApp cadastrado pelo comerciante; se ele não tiver telefone, usa o da empresa.
+
 ## 2. Testar localmente (faça isso antes de publicar)
 
 ```bash
@@ -73,7 +85,7 @@ Roteiro rápido (5 minutos):
 4. **Vendas**: registre uma venda **fiada** com 2 produtos. Confira que o estoque diminuiu.
 5. **Clientes**: o saldo devedor aparece. Clique em **Gerar extrato** (copiar / enviar pelo WhatsApp) e em **Registrar pagamento**.
 6. **Histórico**: filtre por cliente e por período.
-7. **Painel**: copie o link do catálogo, abra em aba anônima, escolha produtos e clique em **Finalizar pedido no WhatsApp**.
+7. **Painel**: copie o link do catálogo, abra em aba anônima, escolha produtos e clique em **Enviar pedido pelo WhatsApp**.
 
 > Importante: usuários criados antes desta versão podem não ter telefone salvo. Sem telefone, o catálogo não consegue
 > abrir o WhatsApp (ele mostra um aviso). Crie um usuário novo pela tela de cadastro, ou ajuste no banco:

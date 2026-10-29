@@ -22,7 +22,7 @@ router.get("/catalogo/:usuarioId", async (req, res) => {
     }
 
     const produtosResultado = await query(
-      `SELECT id, nome, descricao, preco, foto_url
+      `SELECT id, nome, descricao, preco, foto_url, unidade
        FROM produtos
        WHERE usuario_id = $1 AND quantidade_estoque > 0
        ORDER BY nome ASC`,

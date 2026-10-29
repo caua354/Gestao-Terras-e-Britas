@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Layout from "../components/Layout";
 import { listarVendas } from "../services/vendas";
 import { listarClientes } from "../services/clientes";
-import { moeda, data } from "../utils/formatar";
+import { moeda, data, precoPorUnidade, quantidadeComUnidade } from "../utils/formatar";
 
 const FILTROS_VAZIOS = { cliente_id: "", tipo: "", status: "", de: "", ate: "" };
 
@@ -109,11 +109,11 @@ export default function Historico() {
         </div>
       </form>
 
-      <div className="atalhos" style={{ marginBottom: "20px" }}>
-        <div className="atalho"><strong>{moeda(totalVendido)}</strong><span>Total vendido ({vendas.length} vendas)</span></div>
-        <div className="atalho"><strong>{moeda(totalAVista)}</strong><span>Vendas à vista</span></div>
-        <div className="atalho"><strong>{moeda(totalFiado)}</strong><span>Vendas fiadas</span></div>
-        <div className="atalho"><strong>{moeda(totalAReceber)}</strong><span>Ainda a receber</span></div>
+      <div className="indicadores">
+        <div className="indicador destaque"><strong>{moeda(totalVendido)}</strong><span>Total vendido ({vendas.length} vendas)</span></div>
+        <div className="indicador"><strong>{moeda(totalAVista)}</strong><span>Vendas à vista</span></div>
+        <div className="indicador"><strong>{moeda(totalFiado)}</strong><span>Vendas fiadas</span></div>
+        <div className="indicador alerta"><strong>{moeda(totalAReceber)}</strong><span>Ainda a receber</span></div>
       </div>
 
       <div className="card">
@@ -144,7 +144,7 @@ export default function Historico() {
                     <td>
                       <ul className="lista-itens">
                         {v.itens.map((item, i) => (
-                          <li key={i}>{item.quantidade}x {item.produto_nome} ({moeda(item.preco_unitario)})</li>
+                          <li key={i}>{quantidadeComUnidade(item.quantidade, item.unidade)} — {item.produto_nome} ({precoPorUnidade(item.preco_unitario, item.unidade)})</li>
                         ))}
                       </ul>
                     </td>
