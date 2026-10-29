@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { listarProdutos } from "../services/produtos";
 import { quantidadeComUnidade } from "../utils/formatar";
+import Icone from "./Icone";
 
 // RF09 — Alerta de estoque baixo, exibido no painel
 export default function AlertaEstoque() {
@@ -16,18 +17,19 @@ export default function AlertaEstoque() {
   if (baixos.length === 0) return null;
 
   return (
-    <div className="alerta-estoque">
-      <strong>Estoque baixo em {baixos.length} material(is):</strong>
-      <ul>
-        {baixos.map((p) => (
-          <li key={p.id}>
-            {p.nome} — restam {quantidadeComUnidade(p.quantidade_estoque, p.unidade)} (mínimo: {p.estoque_minimo})
-          </li>
-        ))}
-      </ul>
-      <p style={{ margin: "8px 0 0" }}>
-        <Link to="/produtos">Ir para Materiais e repor o estoque</Link>
-      </p>
+    <div className="mensagem mensagem-aviso" role="status">
+      <Icone nome="alerta" tamanho={26} />
+      <div className="mensagem-texto">
+        <strong>Atenção: {baixos.length === 1 ? "1 material está acabando" : `${baixos.length} materiais estão acabando`}</strong>
+        <ul className="lista-simples">
+          {baixos.map((p) => (
+            <li key={p.id}>
+              {p.nome}: restam <strong>{quantidadeComUnidade(p.quantidade_estoque, p.unidade)}</strong>
+            </li>
+          ))}
+        </ul>
+        <Link to="/estoque" className="link-forte">Ver estoque e repor</Link>
+      </div>
     </div>
   );
 }

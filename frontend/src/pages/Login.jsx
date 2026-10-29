@@ -2,10 +2,13 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { login } from "../services/auth";
 import AuthLayout from "../components/AuthLayout";
+import Campo from "../components/Campo";
+import Mensagem from "../components/Mensagem";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
+  const [verSenha, setVerSenha] = useState(false);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const navigate = useNavigate();
@@ -15,7 +18,7 @@ export default function Login() {
     setErro("");
 
     if (!email || !senha) {
-      setErro("Preencha e-mail e senha.");
+      setErro("Preencha o e-mail e a senha para entrar.");
       return;
     }
 
@@ -38,25 +41,27 @@ export default function Login() {
         <h1>Entrar</h1>
         <p className="subtitulo">Acesso ao painel de gestão</p>
 
-        <div style={{ display: "grid", gap: "14px", marginBottom: "14px" }}>
-          <label className="campo">
-            E-mail
+        <div className="form-grid">
+          <Campo rotulo="E-mail">
             <input type="email" className="input" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
-          </label>
-          <label className="campo">
-            Senha
-            <input type="password" className="input" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" />
+          </Campo>
+          <Campo rotulo="Senha">
+            <input type={verSenha ? "text" : "password"} className="input" value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="current-password" />
+          </Campo>
+          <label className="mostrar-senha">
+            <input type="checkbox" checked={verSenha} onChange={(e) => setVerSenha(e.target.checked)} />
+            Mostrar a senha
           </label>
         </div>
 
-        {erro && <div className="msg-erro">{erro}</div>}
+        {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
 
         <button type="submit" className="btn btn-primario btn-bloco" disabled={carregando}>
-          {carregando ? "Entrando..." : "Entrar"}
+          {carregando ? "Entrando…" : "Entrar"}
         </button>
 
         <p className="auth-rodape">
-          Ainda não tem conta? <Link to="/cadastro">Cadastre-se</Link>
+          Ainda não tem conta? <Link to="/cadastro" className="link-forte">Cadastre-se</Link>
         </p>
       </form>
     </AuthLayout>

@@ -165,3 +165,14 @@ Repita o roteiro da seção 2, agora pela URL da Vercel. Se tudo passar, o siste
   git push origin feature/entrega-final-site
   ```
   Depois abra o Pull Request para a `main`.
+
+---
+
+## Atualização: ajustes pedidos pela professora
+
+O que mudou: menu lateral com ícones, fonte maior, tela **Estoque** (pilhas animadas), tela **Relatórios** (dia, semana e mês por material), itens de três tipos (material, serviço e locação de máquina) com unidades de obra, entrega e vencimento na venda, forma de pagamento no recebimento, cancelamento de venda e edição de cliente. As heurísticas de Nielsen estão em `docs/heuristicas-nielsen.md`.
+
+Como aplicar:
+1. Extraia o zip por cima da pasta do projeto (não apague os arquivos `.env`).
+2. Reinicie o back-end e o front-end. As novas colunas do banco são criadas sozinhas na inicialização (migração idempotente em `backend/src/db/migrar.js`); os scripts equivalentes estão em `backend/migrations/002_*.sql` e `003_*.sql`.
+3. Cadastre os itens em **Materiais e serviços** (escolha o tipo e a unidade) e teste Estoque e Relatórios.

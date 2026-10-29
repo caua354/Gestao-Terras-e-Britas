@@ -1,5 +1,6 @@
 import { empresa } from "../empresa";
 import Marca from "./Marca";
+import Icone from "./Icone";
 
 // Moldura das telas de login e cadastro
 export default function AuthLayout({ children }) {
@@ -13,9 +14,9 @@ export default function AuthLayout({ children }) {
         </div>
         {children}
         <p className="auth-contato">
-          {empresa.endereco}
+          <Icone nome="whatsapp" tamanho={18} /> {empresa.telefone}
           <br />
-          WhatsApp {empresa.telefone}
+          {empresa.endereco}
         </p>
       </div>
     </div>
