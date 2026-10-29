@@ -1,5 +1,12 @@
+// ---------- Dinheiro, números e datas ----------
+
 export function moeda(valor) {
   return Number(valor || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+// 6.5 -> "6,5"   |   40 -> "40"   (até 2 casas, sem zeros sobrando)
+export function numero(valor) {
+  return Number(valor || 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 }
 
 export function data(valor) {
@@ -7,30 +14,148 @@ export function data(valor) {
   return new Date(valor).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 }
 
-// Unidades de medida dos materiais (valor salvo no banco -> como aparece na tela)
-export const UNIDADES = [
-  { valor: "un", nome: "Unidade", simbolo: "un" },
-  { valor: "m3", nome: "Metro cúbico (m³)", simbolo: "m³" },
-  { valor: "t", nome: "Tonelada (t)", simbolo: "t" },
-  { valor: "viagem", nome: "Viagem de caminhão", simbolo: "viagem" },
-  { valor: "saco", nome: "Saco", simbolo: "saco" },
-  { valor: "hora", nome: "Hora de máquina", simbolo: "h" }
-];
-
-export function simboloUnidade(unidade) {
-  const u = UNIDADES.find((x) => x.valor === unidade);
-  return u ? u.simbolo : "un";
+// Data de vencimento vem como AAAA-MM-DD (sem hora): não pode sofrer conversão de fuso
+export function dataSimples(valor) {
+  if (!valor) return "";
+  const [ano, mes, dia] = String(valor).slice(0, 10).split("-");
+  return `${dia}/${mes}/${ano}`;
 }
 
-// Ex.: "R$ 120,00 / m³"
+// Data de hoje no formato AAAA-MM-DD, no fuso do computador
+export function hojeISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+// Soma dias a uma data AAAA-MM-DD (sem sofrer com fuso horário)
+export function somarDias(iso, dias) {
+  const [a, m, d] = iso.split("-").map(Number);
+  const dt = new Date(Date.UTC(a, m - 1, d + dias));
+  return dt.toISOString().slice(0, 10);
+}
+
+// ---------- Tipos de item e unidades de medida ----------
+
+export const TIPOS = [
+  { valor: "material", nome: "Material", plural: "Materiais", icone: "caminhao", ajuda: "Brita, areia, aterro, cimento… controla estoque." },
+  { valor: "servico", nome: "Serviço", plural: "Serviços", icone: "terreno", ajuda: "Terraplanagem, escavação, demolição… sem estoque." },
+  { valor: "locacao", nome: "Locação de máquina", plural: "Locação de máquinas", icone: "maquina", ajuda: "Retroescavadeira e outras, por hora ou diária." }
+];
+
+export function tipoInfo(tipo) {
+  return TIPOS.find((t) => t.valor === tipo) || TIPOS[0];
+}
+
+// inteira: só aceita números inteiros (não existe meio saco nem meia viagem)
+export const UNIDADES = [
+  { valor: "un", nome: "Unidade", simbolo: "un", plural: "un", inteira: true },
+  { valor: "m3", nome: "Metro cúbico (m³)", simbolo: "m³", plural: "m³", inteira: false },
+  { valor: "t", nome: "Tonelada (t)", simbolo: "t", plural: "t", inteira: false },
+  { valor: "viagem", nome: "Viagem de caminhão", simbolo: "viagem", plural: "viagens", inteira: true },
+  { valor: "saco", nome: "Saco", simbolo: "saco", plural: "sacos", inteira: true },
+  { valor: "hora", nome: "Hora de máquina", simbolo: "h", plural: "h", inteira: false },
+  { valor: "diaria", nome: "Diária", simbolo: "diária", plural: "diárias", inteira: true },
+  { valor: "servico", nome: "Serviço fechado", simbolo: "serviço", plural: "serviços", inteira: true }
+];
+
+// Unidades sugeridas para cada tipo de item (reduz erro na hora de cadastrar)
+export const UNIDADES_POR_TIPO = {
+  material: ["m3", "viagem", "t", "saco", "un"],
+  servico: ["hora", "m3", "servico", "diaria"],
+  locacao: ["hora", "diaria"]
+};
+
+export const UNIDADE_PADRAO = { material: "m3", servico: "hora", locacao: "hora" };
+
+export function unidadeInfo(unidade) {
+  return UNIDADES.find((u) => u.valor === unidade) || UNIDADES[0];
+}
+
+export function simboloUnidade(unidade) {
+  return unidadeInfo(unidade).simbolo;
+}
+
+export function unidadeInteira(unidade) {
+  return unidadeInfo(unidade).inteira;
+}
+
+// Ex.: "R$ 120,00 / m³"  ou  "Sob consulta" quando o preço é zero
 export function precoPorUnidade(preco, unidade) {
+  if (Number(preco) === 0) return "Sob consulta";
   return `${moeda(preco)} / ${simboloUnidade(unidade)}`;
 }
 
-// Ex.: "3 m³", "2 viagem"
+// Ex.: "6,5 m³", "1 viagem", "3 viagens"
 export function quantidadeComUnidade(quantidade, unidade) {
-  return `${quantidade} ${simboloUnidade(unidade)}`;
+  const u = unidadeInfo(unidade);
+  const nome = Number(quantidade) === 1 ? u.simbolo : u.plural;
+  return `${numero(quantidade)} ${nome}`;
 }
+
+// Cor da "pilha" de cada material no gráfico de estoque (pelo nome)
+export function corMaterial(nome) {
+  const n = String(nome || "").toLowerCase();
+  if (n.includes("vermelha") || n.includes("saibro")) return "#b5532f";
+  if (n.includes("areia")) return "#d9b26f";
+  if (n.includes("brita") || n.includes("pedra") || n.includes("rachão") || n.includes("rachao")) return "#8c8c8c";
+  if (n.includes("aterro") || n.includes("terra") || n.includes("argila")) return "#7a4a2b";
+  if (n.includes("cimento")) return "#b8b4a8";
+  if (n.includes("cascalho") || n.includes("pó") || n.includes("po de")) return "#a08a62";
+  return "#f2b01e";
+}
+
+// Cores fixas para os gráficos de relatório (cada material mantém a mesma cor)
+const PALETA = ["#f2b01e", "#8a4b2a", "#5b6770", "#2f6b3a", "#b5532f", "#d9b26f", "#3f6d8c", "#8c8c8c"];
+export function corPorIndice(i) {
+  return PALETA[i % PALETA.length];
+}
+
+// ---------- Situação da venda ----------
+
+export const STATUS_VENDA = {
+  aberto: { rotulo: "Em aberto", classe: "badge-aviso" },
+  parcial: { rotulo: "Pago em parte", classe: "badge-aviso" },
+  quitado: { rotulo: "Quitado", classe: "badge-ok" },
+  cancelado: { rotulo: "Cancelada", classe: "badge-neutro" }
+};
+
+export function statusVenda(status) {
+  return STATUS_VENDA[status] || STATUS_VENDA.aberto;
+}
+
+export const FORMAS_PAGAMENTO = [
+  { valor: "pix", nome: "Pix" },
+  { valor: "dinheiro", nome: "Dinheiro" },
+  { valor: "transferencia", nome: "Transferência" },
+  { valor: "cartao", nome: "Cartão" }
+];
+
+// ---------- Máscaras (evitam digitar errado) ----------
+
+export function mascaraTelefone(valor) {
+  const d = String(valor || "").replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : "";
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+export function mascaraCpfCnpj(valor) {
+  const d = String(valor || "").replace(/\D/g, "").slice(0, 14);
+  if (d.length <= 11) {
+    return d
+      .replace(/^(\d{3})(\d)/, "$1.$2")
+      .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+      .replace(/\.(\d{3})(\d)/, ".$1-$2");
+  }
+  return d
+    .replace(/^(\d{2})(\d)/, "$1.$2")
+    .replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3")
+    .replace(/\.(\d{3})(\d)/, ".$1/$2")
+    .replace(/(\d{4})(\d)/, "$1-$2");
+}
+
+// ---------- WhatsApp e área de transferência ----------
 
 // Monta o link do WhatsApp (wa.me). Aceita telefone com ou sem máscara e com ou sem o 55.
 export function linkWhatsApp(telefone, mensagem) {

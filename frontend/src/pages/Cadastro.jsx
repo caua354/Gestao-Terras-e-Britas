@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { cadastrar, login } from "../services/auth";
+import { mascaraTelefone } from "../utils/formatar";
 import AuthLayout from "../components/AuthLayout";
+import Campo from "../components/Campo";
+import Mensagem from "../components/Mensagem";
 
 export default function Cadastro() {
   const [form, setForm] = useState({ nome: "", email: "", telefone: "", senha: "" });
+  const [verSenha, setVerSenha] = useState(false);
   const [erro, setErro] = useState("");
   const [carregando, setCarregando] = useState(false);
   const navigate = useNavigate();
@@ -18,11 +22,11 @@ export default function Cadastro() {
     setErro("");
 
     if (!form.nome || !form.email || !form.telefone || !form.senha) {
-      setErro("Preencha todos os campos.");
+      setErro("Preencha todos os campos para criar a conta.");
       return;
     }
     if (form.senha.length < 6) {
-      setErro("A senha deve ter pelo menos 6 caracteres.");
+      setErro("A senha precisa ter pelo menos 6 caracteres.");
       return;
     }
 
@@ -45,35 +49,35 @@ export default function Cadastro() {
     <AuthLayout>
       <form onSubmit={handleSubmit} className="card auth-card">
         <h1>Criar conta</h1>
-        <p className="subtitulo">Cadastre o seu comércio para usar o painel e o catálogo</p>
+        <p className="subtitulo">Cadastre quem vai usar o painel e o catálogo</p>
 
-        <div style={{ display: "grid", gap: "14px", marginBottom: "14px" }}>
-          <label className="campo">
-            Seu nome ou nome da loja
+        <div className="form-grid">
+          <Campo rotulo="Seu nome ou nome da empresa" obrigatorio>
             <input className="input" value={form.nome} onChange={(e) => atualizar("nome", e.target.value)} />
-          </label>
-          <label className="campo">
-            E-mail
+          </Campo>
+          <Campo rotulo="E-mail" obrigatorio>
             <input type="email" className="input" value={form.email} onChange={(e) => atualizar("email", e.target.value)} autoComplete="username" />
-          </label>
-          <label className="campo">
-            WhatsApp (com DDD) <span className="dica">— é o número que recebe os pedidos do catálogo</span>
-            <input className="input" value={form.telefone} onChange={(e) => atualizar("telefone", e.target.value)} placeholder="(61) 99999-9999" />
-          </label>
-          <label className="campo">
-            Senha <span className="dica">— mínimo 6 caracteres</span>
-            <input type="password" className="input" value={form.senha} onChange={(e) => atualizar("senha", e.target.value)} autoComplete="new-password" />
+          </Campo>
+          <Campo rotulo="WhatsApp (com DDD)" obrigatorio dica="É o número que recebe os pedidos feitos pelo catálogo.">
+            <input className="input" inputMode="tel" value={form.telefone} onChange={(e) => atualizar("telefone", mascaraTelefone(e.target.value))} placeholder="(61) 99999-9999" />
+          </Campo>
+          <Campo rotulo="Senha" obrigatorio dica="Mínimo de 6 caracteres.">
+            <input type={verSenha ? "text" : "password"} className="input" value={form.senha} onChange={(e) => atualizar("senha", e.target.value)} autoComplete="new-password" />
+          </Campo>
+          <label className="mostrar-senha">
+            <input type="checkbox" checked={verSenha} onChange={(e) => setVerSenha(e.target.checked)} />
+            Mostrar a senha
           </label>
         </div>
 
-        {erro && <div className="msg-erro">{erro}</div>}
+        {erro && <Mensagem tipo="erro">{erro}</Mensagem>}
 
         <button type="submit" className="btn btn-primario btn-bloco" disabled={carregando}>
-          {carregando ? "Cadastrando..." : "Criar conta"}
+          {carregando ? "Criando conta…" : "Criar conta"}
         </button>
 
         <p className="auth-rodape">
-          Já tem conta? <Link to="/login">Entrar</Link>
+          Já tem conta? <Link to="/login" className="link-forte">Entrar</Link>
         </p>
       </form>
     </AuthLayout>
