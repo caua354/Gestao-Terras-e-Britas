@@ -7,8 +7,9 @@ import produtosRoutes from "./routes/produtos.js";
 import clientesRoutes from "./routes/clientes.js";
 import vendasRoutes from "./routes/vendas.js";
 import pagamentosRoutes from "./routes/pagamentos.js";
+import relatoriosRoutes from "./routes/relatorios.js";
 import { autenticar } from "./middleware/autenticar.js";
-import { pool } from "./db/index.js";
+import { migrar } from "./db/migrar.js";
 
 dotenv.config();
 
@@ -58,6 +59,7 @@ app.use("/", produtosRoutes);
 app.use("/", clientesRoutes);
 app.use("/", vendasRoutes);
 app.use("/", pagamentosRoutes);
+app.use("/", relatoriosRoutes);
 
 // Usado pelo front-end para descobrir o ID do comerciante logado (link do catálogo)
 app.get("/me", autenticar, (req, res) => {
@@ -75,15 +77,35 @@ app.use((err, req, res, next) => {
   res.status(500).json({ erro: "Erro interno do servidor." });
 });
 
-// Prepara o banco antes de aceitar requisições: garante a coluna de unidade de medida
-// (equivale a migrations/002_unidade_medida.sql e é seguro rodar várias vezes)
-async function iniciar() {
-  try {
-    await pool.query("ALTER TABLE produtos ADD COLUMN IF NOT EXISTS unidade VARCHAR(10) NOT NULL DEFAULT 'un'");
-  } catch (err) {
-    console.error("Não foi possível preparar o banco de dados (coluna 'unidade'):", err.message);
-    process.exit(1);
+const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Prepara o banco antes de aceitar requisições: aplica as colunas novas
+// (equivale a migrations/002 e 003 e é seguro rodar várias vezes).
+// Tenta algumas vezes porque bancos gratuitos (Neon) podem demorar a "acordar".
+async function prepararBanco() {
+  const TENTATIVAS = 5;
+  for (let tentativa = 1; tentativa <= TENTATIVAS; tentativa++) {
+    try {
+      await migrar();
+      return;
+    } catch (err) {
+      console.error(
+        `Falha ao preparar o banco (tentativa ${tentativa} de ${TENTATIVAS}):`,
+        err.code || "",
+        err.message || "",
+        err.errors || ""
+      );
+      if (tentativa === TENTATIVAS) {
+        console.error("Verifique a DATABASE_URL no .env e se o banco no Neon está ativo.");
+        process.exit(1);
+      }
+      await esperar(3000);
+    }
   }
+}
+
+async function iniciar() {
+  await prepararBanco();
   const PORT = process.env.PORT || 3001;
   app.listen(PORT, () => {
     console.log(`SGCC API rodando na porta ${PORT}`);

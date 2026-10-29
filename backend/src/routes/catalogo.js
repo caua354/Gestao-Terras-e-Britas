@@ -5,6 +5,7 @@ const router = Router();
 
 // RF06 — Catálogo digital PÚBLICO.
 // Esta rota NÃO usa o middleware `autenticar` de propósito: o cliente final acessa sem login.
+// Mostra só itens ativos; materiais sem estoque ficam de fora. Nunca expõe estoque, clientes ou vendas.
 router.get("/catalogo/:usuarioId", async (req, res) => {
   const usuarioId = Number(req.params.usuarioId);
   if (!Number.isInteger(usuarioId)) {
@@ -22,10 +23,12 @@ router.get("/catalogo/:usuarioId", async (req, res) => {
     }
 
     const produtosResultado = await query(
-      `SELECT id, nome, descricao, preco, foto_url, unidade
+      `SELECT id, nome, descricao, preco, foto_url, unidade, tipo
        FROM produtos
-       WHERE usuario_id = $1 AND quantidade_estoque > 0
-       ORDER BY nome ASC`,
+       WHERE usuario_id = $1
+         AND ativo = TRUE
+         AND (controla_estoque = FALSE OR quantidade_estoque > 0)
+       ORDER BY CASE tipo WHEN 'material' THEN 1 WHEN 'servico' THEN 2 ELSE 3 END, nome ASC`,
       [usuarioId]
     );
 
