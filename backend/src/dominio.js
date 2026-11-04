@@ -5,10 +5,10 @@ export const EMPRESA_NOME = "Terras e Britas";
 export const TIPOS_ITEM = ["material", "servico", "locacao"];
 
 // Unidades de medida aceitas. "viagem" equivale à "carga" de caminhão do Artefato 2.
-export const UNIDADES = ["un", "m3", "t", "viagem", "saco", "hora", "diaria", "servico"];
+export const UNIDADES = ["un", "m3", "t", "viagem", "hora", "diaria", "servico"];
 
-// Unidades que só aceitam quantidades inteiras (não existe "meio saco" nem "meia viagem")
-export const UNIDADES_INTEIRAS = ["un", "saco", "viagem", "diaria", "servico"];
+// Unidades que só aceitam quantidades inteiras (não existe "meia viagem")
+export const UNIDADES_INTEIRAS = ["un", "viagem", "diaria", "servico"];
 
 export const FORMAS_PAGAMENTO = ["pix", "dinheiro", "transferencia", "cartao"];
 

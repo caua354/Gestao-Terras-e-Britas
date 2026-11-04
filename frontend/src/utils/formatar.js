@@ -37,22 +37,21 @@ export function somarDias(iso, dias) {
 // ---------- Tipos de item e unidades de medida ----------
 
 export const TIPOS = [
-  { valor: "material", nome: "Material", plural: "Materiais", icone: "caminhao", ajuda: "Brita, areia, aterro, cimento… controla estoque." },
-  { valor: "servico", nome: "Serviço", plural: "Serviços", icone: "terreno", ajuda: "Terraplanagem, escavação, demolição… sem estoque." },
-  { valor: "locacao", nome: "Locação de máquina", plural: "Locação de máquinas", icone: "maquina", ajuda: "Retroescavadeira e outras, por hora ou diária." }
+  { valor: "material", nome: "Material", plural: "Materiais", icone: "caminhao", ajuda: "Brita, areia, aterro, cascalho… controla estoque." },
+  { valor: "servico", nome: "Serviço", plural: "Serviços", icone: "terreno", ajuda: "Terraplanagem, escavação, caminhão pipa… sem estoque." },
+  { valor: "locacao", nome: "Locação de máquina", plural: "Locação de máquinas", icone: "maquina", ajuda: "Retroescavadeira, caminhão pipa e outras, por hora, diária ou viagem." }
 ];
 
 export function tipoInfo(tipo) {
   return TIPOS.find((t) => t.valor === tipo) || TIPOS[0];
 }
 
-// inteira: só aceita números inteiros (não existe meio saco nem meia viagem)
+// inteira: só aceita números inteiros (não existe meia viagem)
 export const UNIDADES = [
   { valor: "un", nome: "Unidade", simbolo: "un", plural: "un", inteira: true },
   { valor: "m3", nome: "Metro cúbico (m³)", simbolo: "m³", plural: "m³", inteira: false },
   { valor: "t", nome: "Tonelada (t)", simbolo: "t", plural: "t", inteira: false },
   { valor: "viagem", nome: "Viagem de caminhão", simbolo: "viagem", plural: "viagens", inteira: true },
-  { valor: "saco", nome: "Saco", simbolo: "saco", plural: "sacos", inteira: true },
   { valor: "hora", nome: "Hora de máquina", simbolo: "h", plural: "h", inteira: false },
   { valor: "diaria", nome: "Diária", simbolo: "diária", plural: "diárias", inteira: true },
   { valor: "servico", nome: "Serviço fechado", simbolo: "serviço", plural: "serviços", inteira: true }
@@ -60,9 +59,9 @@ export const UNIDADES = [
 
 // Unidades sugeridas para cada tipo de item (reduz erro na hora de cadastrar)
 export const UNIDADES_POR_TIPO = {
-  material: ["m3", "viagem", "t", "saco", "un"],
-  servico: ["hora", "m3", "servico", "diaria"],
-  locacao: ["hora", "diaria"]
+  material: ["m3", "viagem", "t", "un"],
+  servico: ["hora", "viagem", "m3", "servico", "diaria"],
+  locacao: ["hora", "diaria", "viagem"]
 };
 
 export const UNIDADE_PADRAO = { material: "m3", servico: "hora", locacao: "hora" };
@@ -99,7 +98,6 @@ export function corMaterial(nome) {
   if (n.includes("areia")) return "#d9b26f";
   if (n.includes("brita") || n.includes("pedra") || n.includes("rachão") || n.includes("rachao")) return "#8c8c8c";
   if (n.includes("aterro") || n.includes("terra") || n.includes("argila")) return "#7a4a2b";
-  if (n.includes("cimento")) return "#b8b4a8";
   if (n.includes("cascalho") || n.includes("pó") || n.includes("po de")) return "#a08a62";
   return "#f2b01e";
 }
