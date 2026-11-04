@@ -1,4 +1,9 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { pool } from "./index.js";
+
+// Tabelas base (migrations/001_init.sql). Em um banco novo (ex.: recém-criado no Render) elas ainda não existem.
+const SQL_INICIAL = readFileSync(fileURLToPath(new URL("../../migrations/001_init.sql", import.meta.url)), "utf8");
 
 // Passos simples e seguros para rodar várias vezes (IF NOT EXISTS).
 // Equivalem a migrations/002 e 003; ficam aqui para o banco se atualizar sozinho quando a API inicia.
@@ -26,6 +31,7 @@ const PARA_DECIMAL = [
 ];
 
 export async function migrar() {
+  await pool.query(SQL_INICIAL); // idempotente: só cria o que ainda não existe
   for (const passo of PASSOS) {
     await pool.query(passo);
   }
