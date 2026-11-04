@@ -2,7 +2,7 @@
 export const empresa = {
   nome: "Terras e Britas",
   nomeCompleto: "Terras e Britas Terraplanagem",
-  slogan: "Terraplanagem, escavação, locação de máquinas e materiais de construção",
+  slogan: "Terraplanagem, escavação, locação de máquinas e materiais para obra",
   endereco: "BR-020, km 17, 5º DVO, Planaltina, Brasília - DF",
   cep: "73307-993",
   telefone: "(61) 99553-7073",
@@ -15,7 +15,8 @@ export const empresa = {
   servicos: [
     { titulo: "Terraplanagem", texto: "Nivelamento, aterro e preparo de terreno para obras e loteamentos." },
     { titulo: "Escavações", texto: "Valas, fundações, cortes e remoção de terra com máquinas próprias." },
+    { titulo: "Caminhão pipa", texto: "Água para obras, umedecimento de terreno e controle de poeira, por viagem, hora ou diária." },
     { titulo: "Locação de máquinas", texto: "Equipamentos pesados por hora ou por diária, com operador." },
-    { titulo: "Materiais de construção", texto: "Brita, areia, aterro e outros materiais com entrega por viagem." }
+    { titulo: "Materiais para obra", texto: "Areia, brita, aterro e outros materiais com entrega por viagem." }
   ]
 };

@@ -3,7 +3,7 @@
 Este pacote contém **o código inteiro e atualizado** do sistema, com todos os requisitos funcionais (RF01 a RF10):
 login e **cadastro de comerciante**, produtos (cadastrar, editar, excluir, alerta de estoque baixo), clientes, vendas com
 vários produtos, saldo devedor, pagamentos, extrato de cobrança (copiar ou enviar pelo WhatsApp), **histórico com filtros (RF10)**,
-catálogo público e compra via WhatsApp. O visual segue a identidade da empresa cliente **Terras e Britas Terraplanagem** (grafite, amarelo de máquina, faixa de segurança), com materiais vendidos por unidade de medida (m³, tonelada, viagem, saco, hora).
+catálogo público e compra via WhatsApp. O visual segue a identidade da empresa cliente **Terras e Britas Terraplanagem** (grafite, amarelo de máquina, faixa de segurança), com materiais vendidos por unidade de medida (m³, tonelada, viagem, hora).
 
 ## 1. Como colocar no repositório
 
@@ -61,7 +61,7 @@ escrito no código: vem da variável `DATABASE_URL` do arquivo `.env` (e do pain
 - **Logo:** salve o arquivo da logo como `frontend/public/logo.png` (fundo transparente funciona melhor) e faça commit.
   Sem o arquivo, o site mostra "Terras e Britas" em texto.
 - **Dados da empresa** (telefone, endereço, Instagram, textos dos serviços): edite só `frontend/src/empresa.js`.
-- **Unidade de medida:** cada material tem uma unidade (un, m³, t, viagem, saco, hora). A coluna `unidade` é criada
+- **Unidade de medida:** cada material tem uma unidade (un, m³, t, viagem, hora). A coluna `unidade` é criada
   **automaticamente** quando o back-end inicia (equivale a `backend/migrations/002_unidade_medida.sql`), então não precisa
   rodar nada à mão. Materiais antigos ficam como "un" e podem ser editados.
 - **Cadastre materiais reais** (ex.: Brita 1, Areia lavada, Aterro por m³ ou viagem) com descrição e foto, para o catálogo
@@ -176,3 +176,7 @@ Como aplicar:
 1. Extraia o zip por cima da pasta do projeto (não apague os arquivos `.env`).
 2. Reinicie o back-end e o front-end. As novas colunas do banco são criadas sozinhas na inicialização (migração idempotente em `backend/src/db/migrar.js`); os scripts equivalentes estão em `backend/migrations/002_*.sql` e `003_*.sql`.
 3. Cadastre os itens em **Materiais e serviços** (escolha o tipo e a unidade) e teste Estoque e Relatórios.
+
+### Ajuste de catálogo da empresa
+- A unidade "saco" foi removida e o cimento não faz mais parte dos exemplos: a Terras e Britas não vende esses itens. Itens antigos em "saco" passam sozinhos para "un" na próxima inicialização.
+- Caminhão pipa pode ser cadastrado como **Serviço** ou **Locação de máquina**, cobrado por viagem, hora ou diária (a escolha da unidade é do cadastro).

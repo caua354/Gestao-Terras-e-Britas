@@ -13,7 +13,9 @@ const PASSOS = [
   "ALTER TABLE vendas ADD COLUMN IF NOT EXISTS observacao TEXT",
   "ALTER TABLE pagamentos ADD COLUMN IF NOT EXISTS forma_pagamento VARCHAR(15)",
   "ALTER TABLE clientes ADD COLUMN IF NOT EXISTS cpf_cnpj VARCHAR(18)",
-  "CREATE INDEX IF NOT EXISTS idx_vendas_usuario_data ON vendas(usuario_id, data_venda)"
+  "CREATE INDEX IF NOT EXISTS idx_vendas_usuario_data ON vendas(usuario_id, data_venda)",
+  // A empresa não vende por saco: itens antigos nessa unidade passam para "un"
+  "UPDATE produtos SET unidade = 'un' WHERE unidade = 'saco'"
 ];
 
 // Colunas que eram INTEGER e precisam aceitar casas decimais (ex.: 6,5 m³)

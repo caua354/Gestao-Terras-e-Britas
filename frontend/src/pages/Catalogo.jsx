@@ -116,7 +116,7 @@ export default function Catalogo() {
         <section className="cat-secao">
           <h2><Icone nome="terreno" tamanho={32} /> Serviços</h2>
           <div className="servicos-grid">
-            {servicos.length > 0 ? servicos.map((p) => <CartaoServico key={p.id} p={p} />) : empresa.servicos.slice(0, 2).map((s) => (
+            {servicos.length > 0 ? servicos.map((p) => <CartaoServico key={p.id} p={p} />) : empresa.servicos.slice(0, 3).map((s) => (
               <div key={s.titulo} className="servico"><h3><Icone nome="terreno" tamanho={28} /> {s.titulo}</h3><p>{s.texto}</p>
                 <button type="button" className="btn btn-whatsapp" onClick={() => window.open(linkWhatsApp(destino, `Olá, ${empresa.nome}! Gostaria de um orçamento de ${s.titulo}.`), "_blank")}><Icone nome="whatsapp" tamanho={22} /> Pedir orçamento</button></div>
             ))}
