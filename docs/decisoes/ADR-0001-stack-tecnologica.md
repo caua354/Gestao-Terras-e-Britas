@@ -6,7 +6,7 @@ ADR-0001 — Escolha da stack tecnológica do SGCC
 
 ## Status
 
-Aprovado
+Aprovado — parcialmente substituído pelo [ADR-0003](ADR-0003-banco-render-e-evolucao-do-modelo-de-dados.md) (hospedagem e modelo de dados). As escolhas de React, Node.js/Express, PostgreSQL e `wa.me` continuam válidas.
 
 ## Data
 
@@ -23,8 +23,8 @@ Adotar a seguinte stack:
 - **Front-end**: React (SPA)
 - **Back-end**: Node.js + Express (API REST)
 - **Banco de dados**: PostgreSQL
-- **Hospedagem do front-end**: Vercel
-- **Hospedagem do back-end e do banco**: Render ou Railway
+- **Hospedagem do front-end**: Vercel *(substituída: ver ADR-0003, hoje no Render)*
+- **Hospedagem do back-end e do banco**: Render ou Railway *(banco no Neon durante o desenvolvimento; hoje no Render, ver ADR-0003)*
 - **Integração com WhatsApp**: link `wa.me` com mensagem pré-formatada (sem API paga)
 
 ## Alternativas consideradas
