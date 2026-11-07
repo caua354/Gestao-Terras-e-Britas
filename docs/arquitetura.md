@@ -20,10 +20,10 @@ flowchart TD
         A["Comerciante (painel interno)"]
         B["Cliente final (catálogo público)"]
     end
-    subgraph Frontend["Front-end — Vercel"]
+    subgraph Frontend["Front-end — Render (Static Site)"]
         C["React (SPA)"]
     end
-    subgraph Backend["Back-end — Render / Railway"]
+    subgraph Backend["Back-end — Render (Web Service + PostgreSQL)"]
         D["API REST — Node.js + Express"]
         E[("PostgreSQL")]
     end
@@ -39,14 +39,13 @@ flowchart TD
 ## Integrações
 
 - **WhatsApp**: integração leve via link `wa.me`, sem custo e sem necessidade de API paga — o botão de compra do catálogo monta a URL com uma mensagem pré-formatada contendo os itens escolhidos.
-- **Vercel**: hospedagem do front-end, com deploy automático a partir da branch `main` do GitHub.
-- **Render / Railway**: hospedagem do back-end (API) e do banco PostgreSQL, também com deploy automático via GitHub.
+- **Render**: hospedagem do front-end (Static Site), do back-end (Web Service) e do banco PostgreSQL, todos em plano gratuito (ver [ADR-0003](decisoes/ADR-0003-banco-render-e-evolucao-do-modelo-de-dados.md)).
 
 Não há, até o momento, integração com gateways de pagamento, ERPs externos ou serviços de terceiros além dos citados.
 
 ## Dados
 
-Os dados tratados pelo sistema envolvem informações de comerciantes (usuários), clientes, produtos, vendas e pagamentos — incluindo dados financeiros (saldo devedor). O acesso ao banco é feito exclusivamente pela API, o que garante um único ponto de validação e controle de integridade. O saldo devedor de um cliente **não é armazenado diretamente**: é calculado a partir da soma das vendas fiadas em aberto menos os pagamentos registrados, evitando inconsistência entre tabelas. Dados de clientes seguem os princípios da LGPD (uso restrito à finalidade comercial do comerciante que os cadastrou).
+Os dados tratados pelo sistema envolvem informações de comerciantes (usuários), clientes, produtos, vendas e pagamentos — incluindo dados financeiros (saldo devedor). O acesso ao banco é feito exclusivamente pela API, o que garante um único ponto de validação e controle de integridade. O saldo devedor de um cliente **não é armazenado diretamente**: é calculado a partir da soma das vendas a prazo em aberto (valor interno `fiado`) menos os pagamentos registrados, evitando inconsistência entre tabelas. Dados de clientes seguem os princípios da LGPD (uso restrito à finalidade comercial do comerciante que os cadastrou).
 
 Uma venda pode conter **um ou mais produtos**, cada um com sua própria quantidade e preço unitário — por isso a relação entre vendas e produtos passa por uma tabela associativa (`itens_venda`), em vez de uma venda se referir a um único produto diretamente. Isso é necessário para atender o RF07 (compra com múltiplos itens no catálogo) e o cenário real de uma compra de mercadinho, onde o cliente normalmente leva mais de um produto por vez.
 
@@ -59,6 +58,10 @@ classDiagram
     VENDAS "(1,1)" -- "(0,n)" ITENS_VENDA : contem
     PRODUTOS "(1,1)" -- "(0,n)" ITENS_VENDA : gera
     VENDAS "(1,1)" -- "(0,n)" PAGAMENTOS : recebe
+    VENDAS "(1,1)" -- "(0,n)" PARCELAS_VENDA : agenda
+    USUARIOS "(1,1)" -- "(0,n)" DESPESAS : registra
+    USUARIOS "(1,1)" -- "(0,n)" PROPOSTAS : emite
+    CLIENTES "(0,1)" -- "(0,n)" PROPOSTAS : recebe
 
     class USUARIOS {
         +int id PK
@@ -75,6 +78,8 @@ classDiagram
         +varchar_120 nome
         +varchar_20 telefone
         +varchar_200 endereco
+        +varchar_18 cpf_cnpj
+        +boolean ativo
         +timestamp criado_em
     }
 
@@ -84,9 +89,14 @@ classDiagram
         +varchar_120 nome
         +text descricao
         +decimal_10_2 preco
-        +int quantidade_estoque
-        +int estoque_minimo
+        +decimal_12_2 quantidade_estoque
+        +decimal_12_2 estoque_minimo
         +varchar_255 foto_url
+        +varchar_10 unidade
+        +varchar_10 tipo
+        +boolean controla_estoque
+        +boolean ativo
+        +decimal_12_2 capacidade
     }
 
     class VENDAS {
@@ -97,14 +107,18 @@ classDiagram
         +decimal_10_2 valor_total
         +varchar_15 status
         +timestamp data_venda
+        +date data_vencimento
+        +varchar_200 local_entrega
+        +text observacao
     }
 
     class ITENS_VENDA {
         +int id PK
         +int venda_id FK
         +int produto_id FK
-        +int quantidade
+        +decimal_12_2 quantidade
         +decimal_10_2 preco_unitario
+        +boolean de_obra
     }
 
     class PAGAMENTOS {
@@ -112,19 +126,57 @@ classDiagram
         +int venda_id FK
         +decimal_10_2 valor
         +timestamp data_pagamento
+        +varchar_15 forma_pagamento
+    }
+
+    class PARCELAS_VENDA {
+        +int id PK
+        +int venda_id FK
+        +int numero
+        +decimal_12_2 valor
+        +date vencimento
+    }
+
+    class DESPESAS {
+        +int id PK
+        +int usuario_id FK
+        +varchar_150 descricao
+        +varchar_20 categoria
+        +decimal_12_2 valor
+        +date data_despesa
+        +varchar_15 forma_pagamento
+        +text observacao
+        +timestamp criado_em
+    }
+
+    class PROPOSTAS {
+        +int id PK
+        +int usuario_id FK
+        +int cliente_id FK
+        +varchar_120 cliente_nome
+        +varchar_20 cliente_telefone
+        +varchar_150 titulo
+        +jsonb itens
+        +decimal_12_2 valor_total
+        +date validade
+        +text condicoes
+        +text observacao
+        +varchar_12 status
+        +timestamp criado_em
     }
 ```
 
 ## Decisões técnicas
 
-A escolha da stack (React + Node.js/Express + PostgreSQL) e das plataformas de hospedagem (Vercel + Render/Railway) está registrada e justificada em [ADR-0001 — Escolha da stack tecnológica](decisoes/ADR-0001-stack-tecnologica.md), com os critérios de custo, dificuldade e qualidade considerados.
+A escolha da stack (React + Node.js/Express + PostgreSQL) está registrada e justificada em [ADR-0001 — Escolha da stack tecnológica](decisoes/ADR-0001-stack-tecnologica.md), com os critérios de custo, dificuldade e qualidade considerados. A hospedagem no Render e as mudanças do modelo de dados (parcelas, despesas, propostas, material de obra e arquivamento de clientes) estão em [ADR-0003 — Banco de dados no Render e evolução do modelo de dados](decisoes/ADR-0003-banco-render-e-evolucao-do-modelo-de-dados.md).
 
 A modelagem com tabela `itens_venda` (em vez de um único produto por venda) é uma decisão técnica derivada diretamente do RF07 e não exigiu um ADR próprio, por não alterar escopo, processo ou integração — apenas corrige uma simplificação indevida de uma versão anterior do modelo.
 
 ## Riscos
 
 - **Curva de aprendizado**: a equipe é iniciante nas tecnologias escolhidas — mitigação: uso de uma única linguagem (JavaScript) em toda a stack para reduzir a carga cognitiva.
-- **Camadas gratuitas de hospedagem**: Render/Railway podem hibernar instâncias gratuitas por inatividade — mitigação: testar o tempo de resposta antes de cada avaliação e, se necessário, migrar para outro provedor gratuito equivalente.
+- **Camadas gratuitas de hospedagem**: o Render hiberna a API gratuita após cerca de 15 minutos sem uso, e o primeiro acesso seguinte pode levar cerca de 1 minuto — mitigação: testar o tempo de resposta antes de cada avaliação e, se necessário, migrar para outro provedor gratuito equivalente.
+- **Expiração do banco gratuito**: o banco do Render expira em 04/12/2026 — mitigação: antes dessa data, renovar ou criar um banco novo e restaurá-lo com `pg_dump` (passo a passo em `LEIA-ME-DEPLOY.md`).
 - **Dependência do WhatsApp Web/App do cliente**: o link `wa.me` depende do cliente ter o WhatsApp instalado — mitigação: exibir também o número de telefone como alternativa manual no catálogo.
 
 ## Diagramas e relação com ADRs

@@ -86,8 +86,8 @@ app.use((err, req, res, next) => {
 const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Prepara o banco antes de aceitar requisições: aplica as colunas novas
-// (equivale a migrations/002 e 003 e é seguro rodar várias vezes).
-// Tenta algumas vezes porque bancos gratuitos (Neon) podem demorar a "acordar".
+// (equivale a migrations/001 a 004 e é seguro rodar várias vezes).
+// Tenta algumas vezes porque bancos gratuitos podem demorar a responder.
 async function prepararBanco() {
   const TENTATIVAS = 5;
   for (let tentativa = 1; tentativa <= TENTATIVAS; tentativa++) {
@@ -102,7 +102,7 @@ async function prepararBanco() {
         err.errors || ""
       );
       if (tentativa === TENTATIVAS) {
-        console.error("Verifique a DATABASE_URL no .env e se o banco no Neon está ativo.");
+        console.error("Verifique a DATABASE_URL e se o banco está ativo (o banco gratuito do Render expira; veja LEIA-ME-DEPLOY.md).");
         process.exit(1);
       }
       await esperar(3000);

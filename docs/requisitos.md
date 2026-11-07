@@ -60,7 +60,7 @@ Cada requisito terá seus critérios de aceitação detalhados na issue correspo
 - **Acesso ao GitHub Enterprise Campus-CEUB**: liberação institucional solicitada e ainda pendente de confirmação; bloqueia a criação de issues/Project.
 - **Definição da stack tecnológica**: concluída — ver [ADR-0001](decisoes/ADR-0001-stack-tecnologica.md).
 - **Termo de Anuência com a comunidade parceira**: concluído e registrado em `entregas/`.
-- **Hospedagem gratuita (Vercel, Render/Railway)**: dependência externa de disponibilidade das camadas gratuitas desses serviços.
+- **Hospedagem gratuita (Render, ver ADR-0003)**: dependência externa de disponibilidade das camadas gratuitas desses serviços.
 
 ## Riscos e rastreabilidade para issues
 

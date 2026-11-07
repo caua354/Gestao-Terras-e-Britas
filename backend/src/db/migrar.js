@@ -6,7 +6,7 @@ import { pool } from "./index.js";
 const SQL_INICIAL = readFileSync(fileURLToPath(new URL("../../migrations/001_init.sql", import.meta.url)), "utf8");
 
 // Passos simples e seguros para rodar várias vezes (IF NOT EXISTS).
-// Equivalem a migrations/002 e 003; ficam aqui para o banco se atualizar sozinho quando a API inicia.
+// Equivalem a migrations/002 a 004; ficam aqui para o banco se atualizar sozinho quando a API inicia.
 const PASSOS = [
   "ALTER TABLE produtos ADD COLUMN IF NOT EXISTS unidade VARCHAR(10) NOT NULL DEFAULT 'un'",
   "ALTER TABLE produtos ADD COLUMN IF NOT EXISTS tipo VARCHAR(10) NOT NULL DEFAULT 'material'",
