@@ -22,3 +22,12 @@ Documento de apoio à avaliação de usabilidade. Cada heurística aparece com o
 - **Estoque visual:** tela Estoque com pilha animada por material, quantidade em destaque, marca do mínimo e capacidade do pátio.
 - **Relatório de vendas:** por dia, semana e mês, por material, em reais ou em quantidade.
 - **Sistema específico:** itens de três tipos (material, serviço, locação), com unidades de obra (m³, viagem, hora, diária).
+
+
+## Atualização — novas telas (Vender combinado, Dinheiro, Propostas, Painel)
+
+- **Reconhecimento em vez de memorização:** o Relatório e o gráfico do Painel usam botões visíveis (Dia / Semana / Mês e períodos) no lugar de listas suspensas; o tipo de gasto aparece como botões com ícone.
+- **Correspondência com o mundo real:** pagamento descrito como "Tudo agora", "Uma parte agora e o resto em parcelas" e "Paga depois"; material de obra descrito como "Material retirado de uma obra".
+- **Visibilidade do estado do sistema:** o resumo de entrada + parcelas (valores e datas) aparece antes de registrar a venda; o Painel mostra Entrou × Saiu do mês.
+- **Prevenção de erros:** entrada não pode ser maior ou igual ao total; confirmação antes de apagar gasto ou proposta.
+- **Controle do usuário:** proposta pode ser editada, reenviada pelo WhatsApp, impressa ou salva em PDF.

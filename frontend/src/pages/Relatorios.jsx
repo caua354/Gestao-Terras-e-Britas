@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import Layout from "../components/Layout";
 import CabecalhoPagina from "../components/CabecalhoPagina";
-import Campo from "../components/Campo";
 import Mensagem from "../components/Mensagem";
 import Carregando from "../components/Carregando";
 import EstadoVazio from "../components/EstadoVazio";
@@ -9,24 +8,7 @@ import GraficoBarras from "../components/GraficoBarras";
 import Icone from "../components/Icone";
 import { obterRelatorioVendas } from "../services/relatorios";
 import { moeda, numero, hojeISO, somarDias, quantidadeComUnidade } from "../utils/formatar";
-import { gerarPeriodos, listarMateriais, montarValores, rotuloLongo } from "../utils/relatorio";
-
-// Atalhos de período: quantos dias/semanas/meses mostrar
-const PRESETS = {
-  dia: [{ r: "Últimos 7 dias", n: 7 }, { r: "Últimos 14 dias", n: 14 }, { r: "Últimos 30 dias", n: 30 }],
-  semana: [{ r: "Últimas 4 semanas", n: 4 }, { r: "Últimas 8 semanas", n: 8 }, { r: "Últimas 12 semanas", n: 12 }],
-  mes: [{ r: "Últimos 3 meses", n: 3 }, { r: "Últimos 6 meses", n: 6 }, { r: "Últimos 12 meses", n: 12 }]
-};
-
-function inicioDoPeriodo(periodo, n) {
-  const hoje = hojeISO();
-  if (periodo === "dia") return somarDias(hoje, -(n - 1));
-  if (periodo === "semana") return somarDias(hoje, -(n * 7 - 1));
-  let [a, m] = hoje.split("-").map(Number);
-  m -= n - 1;
-  while (m < 1) { m += 12; a -= 1; }
-  return `${a}-${String(m).padStart(2, "0")}-01`;
-}
+import { gerarPeriodos, listarMateriais, montarValores, rotuloLongo, PRESETS, inicioDoPeriodo } from "../utils/relatorio";
 
 export default function Relatorios() {
   const [periodo, setPeriodo] = useState("dia");
@@ -38,8 +20,8 @@ export default function Relatorios() {
   const [erro, setErro] = useState("");
 
   const preset = PRESETS[periodo][indicePreset];
-  const de = inicioDoPeriodo(periodo, preset.n);
   const ate = hojeISO();
+  const de = inicioDoPeriodo(periodo, preset.n, ate);
 
   useEffect(() => {
     setCarregando(true);
@@ -95,17 +77,23 @@ export default function Relatorios() {
               ))}
             </div>
           </div>
-          <Campo rotulo="Período">
-            <select className="input" value={indicePreset} onChange={(e) => setIndicePreset(Number(e.target.value))}>
-              {PRESETS[periodo].map((p, i) => <option key={p.r} value={i}>{p.r}</option>)}
-            </select>
-          </Campo>
-          <Campo rotulo="Material ou serviço">
-            <select className="input" value={materialId} onChange={(e) => setMaterialId(e.target.value)}>
-              <option value="">Todos juntos</option>
-              {materiais.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
-            </select>
-          </Campo>
+          <div>
+            <span className="campo-rotulo">Período</span>
+            <div className="chips" role="group" aria-label="Período">
+              {PRESETS[periodo].map((p, i) => <button key={p.r} type="button" className="chip" aria-pressed={indicePreset === i} onClick={() => setIndicePreset(i)}>Últimos {p.r}</button>)}
+            </div>
+          </div>
+          <div className="relatorio-material">
+            <span className="campo-rotulo">Material ou serviço</span>
+            <div className="chips" role="group" aria-label="Material ou serviço">
+              <button type="button" className="chip" aria-pressed={!escolhido} onClick={() => setMaterialId("")}>Todos juntos</button>
+              {materiais.map((m) => (
+                <button key={m.id} type="button" className="chip" aria-pressed={escolhido?.id === m.id} onClick={() => setMaterialId(String(m.id))}>
+                  <span className="legenda-cor" style={{ background: m.cor }} /> {m.nome}
+                </button>
+              ))}
+            </div>
+          </div>
           {escolhido && (
             <div>
               <span className="campo-rotulo">Mostrar</span>

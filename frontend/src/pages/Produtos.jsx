@@ -222,7 +222,7 @@ export default function Produtos() {
           <h3>2. Dados do item</h3>
           <div className="form-grid">
             <Campo rotulo="Nome" obrigatorio erro={tentou ? erros.nome : ""}>
-              <input className="input" value={form.nome} onChange={(e) => atualizar("nome", e.target.value)} placeholder={form.tipo === "material" ? "Ex.: Areia vermelha" : form.tipo === "servico" ? "Ex.: Terraplanagem" : "Ex.: Retroescavadeira"} aria-invalid={tentou && !!erros.nome} />
+              <input className="input" value={form.nome} onChange={(e) => atualizar("nome", e.target.value)} placeholder={form.tipo === "material" ? "Ex.: Terra vermelha" : form.tipo === "servico" ? "Ex.: Terraplanagem" : "Ex.: Retroescavadeira"} aria-invalid={tentou && !!erros.nome} />
             </Campo>
             <Campo rotulo="Vendido por" obrigatorio dica="Como o cliente compra: por m³, viagem, hora…">
               <select className="input" value={form.unidade} onChange={(e) => atualizar("unidade", e.target.value)}>

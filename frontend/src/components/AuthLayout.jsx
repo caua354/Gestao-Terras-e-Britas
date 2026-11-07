@@ -9,7 +9,7 @@ export default function AuthLayout({ children }) {
       <div className="faixa" aria-hidden="true" />
       <div className="auth-pagina">
         <div className="auth-marca">
-          <Marca claro />
+          <Marca claro grande />
           <p>{empresa.slogan}</p>
         </div>
         {children}

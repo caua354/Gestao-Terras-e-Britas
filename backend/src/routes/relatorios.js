@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { pool } from "../db/index.js";
 import { autenticar } from "../middleware/autenticar.js";
+import { hojeSP } from "../dominio.js";
 
 const router = Router();
 router.use(autenticar);
@@ -11,10 +12,6 @@ const PERIODOS = { dia: "day", semana: "week", mes: "month" };
 // A data da venda é gravada com o fuso da sessão do banco; aqui voltamos para o horário de Brasília
 const HORA_LOCAL = "((v.data_venda AT TIME ZONE current_setting('TimeZone')) AT TIME ZONE 'America/Sao_Paulo')";
 
-function hojeISO(deslocamentoDias = 0) {
-  const d = new Date(Date.now() + deslocamentoDias * 86400000);
-  return d.toISOString().slice(0, 10);
-}
 
 // Vendas por período (dia, semana ou mês) e por item.
 // GET /relatorios/vendas?periodo=dia|semana|mes&de=AAAA-MM-DD&ate=AAAA-MM-DD
@@ -25,8 +22,8 @@ router.get("/relatorios/vendas", async (req, res) => {
     return res.status(400).json({ erro: "Período inválido. Use dia, semana ou mes." });
   }
   const padraoDias = { dia: 13, semana: 83, mes: 364 }[periodo];
-  const de = req.query.de || hojeISO(-padraoDias);
-  const ate = req.query.ate || hojeISO(0);
+  const de = req.query.de || hojeSP(-padraoDias);
+  const ate = req.query.ate || hojeSP(0);
   if (!REGEX_DATA.test(de) || !REGEX_DATA.test(ate)) {
     return res.status(400).json({ erro: "Datas inválidas (use AAAA-MM-DD)." });
   }

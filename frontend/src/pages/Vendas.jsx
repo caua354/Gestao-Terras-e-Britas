@@ -11,9 +11,9 @@ import { Link } from "react-router-dom";
 import { listarVendas, criarVenda } from "../services/vendas";
 import { listarClientes } from "../services/clientes";
 import { listarProdutos } from "../services/produtos";
-import { moeda, data, hojeISO, somarDias, tipoInfo, unidadeInfo, simboloUnidade, quantidadeComUnidade, precoPorUnidade, statusVenda, TIPOS } from "../utils/formatar";
+import { moeda, data, dataSimples, hojeISO, somarDias, unidadeInfo, simboloUnidade, quantidadeComUnidade, precoPorUnidade, statusVenda, TIPOS, FORMAS_PAGAMENTO } from "../utils/formatar";
 
-const ITEM_VAZIO = { produto_id: "", quantidade: "1" };
+const ITEM_VAZIO = { produto_id: "", quantidade: "1", de_obra: false };
 const num = (v) => Number(String(v).replace(",", "."));
 
 export default function Vendas() {
@@ -27,8 +27,12 @@ export default function Vendas() {
   const [tentou, setTentou] = useState(false);
 
   const [clienteId, setClienteId] = useState("");
-  const [tipo, setTipo] = useState("a_vista");
+  const [modoPag, setModoPag] = useState("a_vista"); // a_vista | a_prazo | combinado
   const [vencimento, setVencimento] = useState("");
+  const [entradaValor, setEntradaValor] = useState("");
+  const [entradaForma, setEntradaForma] = useState("dinheiro");
+  const [qtdParcelas, setQtdParcelas] = useState(2);
+  const [primeiraParcela, setPrimeiraParcela] = useState(somarDias(hojeISO(), 30));
   const [itens, setItens] = useState([{ ...ITEM_VAZIO }]);
   const [local, setLocal] = useState("");
   const [obs, setObs] = useState("");
@@ -48,7 +52,7 @@ export default function Vendas() {
   // Quanto de cada item já está nas linhas (a mesma coisa pode aparecer em duas linhas)
   const somaPorProduto = useMemo(() => {
     const m = {};
-    itens.forEach((i) => { if (i.produto_id) m[i.produto_id] = (m[i.produto_id] || 0) + (num(i.quantidade) || 0); });
+    itens.forEach((i) => { if (i.produto_id && !i.de_obra) m[i.produto_id] = (m[i.produto_id] || 0) + (num(i.quantidade) || 0); });
     return m;
   }, [itens]);
 
@@ -58,18 +62,32 @@ export default function Vendas() {
     const q = num(item.quantidade);
     if (!(q > 0)) return "A quantidade precisa ser maior que zero.";
     if (p && unidadeInfo(p.unidade).inteira && !Number.isInteger(q)) return `Em ${unidadeInfo(p.unidade).plural}, use número inteiro.`;
-    if (p && p.controla_estoque && somaPorProduto[item.produto_id] > Number(p.quantidade_estoque)) return `Só tem ${quantidadeComUnidade(p.quantidade_estoque, p.unidade)} em estoque.`;
+    if (p && p.controla_estoque && !item.de_obra && somaPorProduto[item.produto_id] > Number(p.quantidade_estoque)) return `Só tem ${quantidadeComUnidade(p.quantidade_estoque, p.unidade)} em estoque.`;
     return "";
   }
 
   const total = itens.reduce((t, i) => { const p = achar(i.produto_id); return p ? t + Number(p.preco) * (num(i.quantidade) || 0) : t; }, 0);
   const semPreco = itens.some((i) => { const p = achar(i.produto_id); return p && Number(p.preco) === 0; });
 
+  // Pagamento combinado: quanto entra agora e como o resto é dividido (mesma conta do servidor)
+  const valorEntrada = num(entradaValor) || 0;
+  const restante = Math.round((total - valorEntrada) * 100) / 100;
+  const cronograma = useMemo(() => {
+    if (modoPag !== "combinado" || !(restante > 0) || !primeiraParcela) return [];
+    const base = Math.floor((restante / qtdParcelas) * 100) / 100;
+    let acum = 0;
+    return Array.from({ length: qtdParcelas }, (_, k) => {
+      const valor = k === qtdParcelas - 1 ? Math.round((restante - acum) * 100) / 100 : base;
+      acum = Math.round((acum + valor) * 100) / 100;
+      return { numero: k + 1, valor, vencimento: somarDias(primeiraParcela, k * 30) };
+    });
+  }, [modoPag, restante, qtdParcelas, primeiraParcela]);
+
   const atualizarItem = (idx, campo, valor) => setItens((l) => l.map((x, i) => (i === idx ? { ...x, [campo]: valor } : x)));
   const removerLinha = (idx) => setItens((l) => l.filter((_, i) => i !== idx));
 
   function limpar() {
-    setClienteId(""); setTipo("a_vista"); setVencimento(""); setItens([{ ...ITEM_VAZIO }]); setLocal(""); setObs(""); setTentou(false);
+    setClienteId(""); setModoPag("a_vista"); setVencimento(""); setEntradaValor(""); setEntradaForma("dinheiro"); setQtdParcelas(2); setPrimeiraParcela(somarDias(hojeISO(), 30)); setItens([{ ...ITEM_VAZIO }]); setLocal(""); setObs(""); setTentou(false);
   }
 
   async function handleSubmit(e) {
@@ -78,15 +96,22 @@ export default function Vendas() {
     if (!clienteId) { setErro("Escolha o cliente."); return; }
     if (itens.some((i) => erroLinha(i))) { setErro("Confira os itens marcados em vermelho."); return; }
     if (semPreco) { setErro("Tem item “sob consulta” (preço 0). Ajuste o preço em Materiais e serviços antes de vender."); return; }
+    if (modoPag === "combinado") {
+      if (!(valorEntrada > 0)) { setErro("Digite quanto o cliente paga agora."); return; }
+      if (valorEntrada >= total) { setErro("A entrada precisa ser menor que o total. Para pagar tudo agora, escolha “À vista”."); return; }
+      if (!primeiraParcela) { setErro("Escolha a data da primeira parcela."); return; }
+    }
     setEnviando(true);
     try {
       await criarVenda({
         cliente_id: Number(clienteId),
-        tipo,
-        data_vencimento: tipo === "fiado" && vencimento ? vencimento : undefined,
+        tipo: modoPag === "a_vista" ? "a_vista" : "fiado",
+        data_vencimento: modoPag === "a_prazo" && vencimento ? vencimento : undefined,
+        entrada: modoPag === "combinado" ? { valor: valorEntrada, forma_pagamento: entradaForma } : undefined,
+        parcelas: modoPag === "combinado" ? { quantidade: qtdParcelas, primeiro_vencimento: primeiraParcela, intervalo_dias: 30 } : undefined,
         local_entrega: local.trim() || undefined,
         observacao: obs.trim() || undefined,
-        itens: itens.map((i) => ({ produto_id: Number(i.produto_id), quantidade: num(i.quantidade) }))
+        itens: itens.map((i) => ({ produto_id: Number(i.produto_id), quantidade: num(i.quantidade), de_obra: !!i.de_obra }))
       });
       setSucesso(`Venda de ${moeda(total)} registrada com sucesso.`);
       limpar();
@@ -96,7 +121,7 @@ export default function Vendas() {
     finally { setEnviando(false); }
   }
 
-  const grupos = TIPOS.map((t) => ({ ...t, lista: ativos.filter((p) => p.tipo === t.valor && (!p.controla_estoque || Number(p.quantidade_estoque) > 0)) })).filter((g) => g.lista.length);
+  const grupos = TIPOS.map((t) => ({ ...t, lista: ativos.filter((p) => p.tipo === t.valor) })).filter((g) => g.lista.length);
 
   return (
     <Layout>
@@ -121,53 +146,105 @@ export default function Vendas() {
             </select>
           </Campo>
 
-          <h3>2. Como vai pagar?</h3>
+          <h3>2. O que está vendendo?</h3>
+          {itens.map((item, idx) => {
+            const p = achar(item.produto_id);
+            const e = tentou ? erroLinha(item) : "";
+            return (
+              <div key={idx} className={e ? "bloco-item bloco-item-erro" : "bloco-item"}>
+                <div className="bloco-item-topo">
+                  <strong>Item {idx + 1}</strong>
+                  {itens.length > 1 && <button type="button" className="btn btn-pequeno" onClick={() => removerLinha(idx)} aria-label={`Tirar item ${idx + 1}`}><Icone nome="lixeira" tamanho={18} /> Tirar</button>}
+                </div>
+                <div className="form-grid">
+                  <Campo rotulo="O que é?" erro={e && !item.produto_id ? e : ""} dica={p ? (p.controla_estoque && !item.de_obra ? `Tem ${quantidadeComUnidade(p.quantidade_estoque, p.unidade)} no estoque · ${precoPorUnidade(p.preco, p.unidade)}` : precoPorUnidade(p.preco, p.unidade)) : ""}>
+                    <select className="input" value={item.produto_id} onChange={(ev) => atualizarItem(idx, "produto_id", ev.target.value)} aria-invalid={!!e && !item.produto_id}>
+                      <option value="">Escolha…</option>
+                      {grupos.map((g) => (
+                        <optgroup key={g.valor} label={g.plural}>
+                          {g.lista.map((x) => <option key={x.id} value={x.id}>{x.nome}{x.controla_estoque && Number(x.quantidade_estoque) <= 0 ? " (estoque zerado)" : ""}</option>)}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </Campo>
+                  <Campo rotulo="Quanto?" sufixo={p ? simboloUnidade(p.unidade) : ""} erro={e && item.produto_id ? e : ""}>
+                    <input className="input com-sufixo" type="number" inputMode="decimal" min="0" step={p && unidadeInfo(p.unidade).inteira ? "1" : "0.01"} value={item.quantidade} onChange={(ev) => atualizarItem(idx, "quantidade", ev.target.value)} aria-invalid={!!e && !!item.produto_id} />
+                  </Campo>
+                </div>
+                {p && p.controla_estoque && (
+                  <button type="button" role="switch" aria-checked={item.de_obra} className="interruptor" onClick={() => atualizarItem(idx, "de_obra", !item.de_obra)}>
+                    <span className="interruptor-chave" aria-hidden="true"><span /></span>
+                    <span>
+                      <strong>Material retirado de uma obra</strong>
+                      <small>{item.de_obra ? "Marcado: não desconta do estoque. Pode vender mesmo com estoque zerado." : "Marque se o material saiu de uma obra e não do estoque."}</small>
+                    </span>
+                  </button>
+                )}
+                <div className="subtotal-bloco"><span>Valor deste item</span><strong>{p ? moeda(Number(p.preco) * (num(item.quantidade) || 0)) : "—"}</strong></div>
+              </div>
+            );
+          })}
+          <button type="button" className="btn btn-pequeno" onClick={() => setItens([...itens, { ...ITEM_VAZIO }])}><Icone nome="mais" tamanho={18} /> Adicionar outro item</button>
+
+          <h3>3. Como o cliente vai pagar?</h3>
           <div className="seletor-tipo" role="radiogroup" aria-label="Forma de pagamento da venda">
-            <button type="button" role="radio" aria-checked={tipo === "a_vista"} className="opcao-tipo" onClick={() => setTipo("a_vista")}>
-              <Icone nome="dinheiro" tamanho={34} /><strong>À vista</strong><span>Paga na hora.</span>
+            <button type="button" role="radio" aria-checked={modoPag === "a_vista"} className="opcao-tipo" onClick={() => setModoPag("a_vista")}>
+              <Icone nome="dinheiro" tamanho={34} /><strong>Tudo agora</strong><span>Paga o valor todo na hora.</span>
             </button>
-            <button type="button" role="radio" aria-checked={tipo === "fiado"} className="opcao-tipo" onClick={() => setTipo("fiado")}>
-              <Icone nome="calendario" tamanho={34} /><strong>A prazo</strong><span>Fica anotado e o cliente paga depois.</span>
+            <button type="button" role="radio" aria-checked={modoPag === "combinado"} className="opcao-tipo" onClick={() => setModoPag("combinado")}>
+              <Icone nome="extrato" tamanho={34} /><strong>Uma parte agora e o resto em parcelas</strong><span>Entrada hoje e o resto dividido.</span>
+            </button>
+            <button type="button" role="radio" aria-checked={modoPag === "a_prazo"} className="opcao-tipo" onClick={() => setModoPag("a_prazo")}>
+              <Icone nome="calendario" tamanho={34} /><strong>Paga depois</strong><span>Fica anotado e o cliente paga tudo depois.</span>
             </button>
           </div>
-          {tipo === "fiado" && (
-            <div className="form-grid" style={{ marginTop: 16 }}>
-              <Campo rotulo="Vencimento" dica="Opcional. Até quando o cliente combinou de pagar.">
+
+          {modoPag === "a_prazo" && (
+            <div className="form-grid">
+              <Campo rotulo="Até quando vai pagar?" dica="Opcional.">
                 <input className="input" type="date" min={hojeISO()} value={vencimento} onChange={(e) => setVencimento(e.target.value)} />
               </Campo>
-              <div className="chips" role="group" aria-label="Atalhos de vencimento" style={{ alignSelf: "end" }}>
+              <div className="chips" role="group" aria-label="Atalhos de vencimento" style={{ alignSelf: "end", marginBottom: 20 }}>
                 {[7, 15, 30].map((d) => <button key={d} type="button" className="chip" aria-pressed={vencimento === somarDias(hojeISO(), d)} onClick={() => setVencimento(somarDias(hojeISO(), d))}>{d} dias</button>)}
               </div>
             </div>
           )}
 
-          <h3>3. O que está vendendo?</h3>
-          {itens.map((item, idx) => {
-            const p = achar(item.produto_id);
-            const e = tentou ? erroLinha(item) : "";
-            return (
-              <div key={idx} className="linha-item">
-                <Campo rotulo={idx === 0 ? "Item" : `Item ${idx + 1}`} erro={e && !item.produto_id ? e : ""} dica={p ? (p.controla_estoque ? `Disponível: ${quantidadeComUnidade(p.quantidade_estoque, p.unidade)} · ${precoPorUnidade(p.preco, p.unidade)}` : precoPorUnidade(p.preco, p.unidade)) : ""}>
-                  <select className="input" value={item.produto_id} onChange={(ev) => atualizarItem(idx, "produto_id", ev.target.value)} aria-invalid={!!e && !item.produto_id}>
-                    <option value="">Selecione…</option>
-                    {grupos.map((g) => (
-                      <optgroup key={g.valor} label={g.plural}>
-                        {g.lista.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
-                      </optgroup>
-                    ))}
-                  </select>
+          {modoPag === "combinado" && (
+            <div className="caixa-combinado">
+              <div className="form-grid">
+                <Campo rotulo="Quanto paga agora?" sufixo="R$" dica={total > 0 ? `Total da venda: ${moeda(total)}` : ""}>
+                  <input className="input com-sufixo" type="number" inputMode="decimal" min="0" step="0.01" value={entradaValor} onChange={(e) => setEntradaValor(e.target.value)} placeholder="0,00" />
                 </Campo>
-                <Campo rotulo="Quantidade" sufixo={p ? simboloUnidade(p.unidade) : ""} erro={e && item.produto_id ? e : ""}>
-                  <input className="input com-sufixo" type="number" inputMode="decimal" min="0" step={p && unidadeInfo(p.unidade).inteira ? "1" : "0.01"} value={item.quantidade} onChange={(ev) => atualizarItem(idx, "quantidade", ev.target.value)} aria-invalid={!!e && !!item.produto_id} />
-                </Campo>
-                <div className="linha-item-fim">
-                  <strong>{p ? moeda(Number(p.preco) * (num(item.quantidade) || 0)) : "—"}</strong>
-                  {itens.length > 1 && <button type="button" className="btn btn-pequeno" onClick={() => removerLinha(idx)} aria-label={`Remover item ${idx + 1}`}><Icone nome="lixeira" tamanho={18} /> Remover</button>}
+                <div>
+                  <span className="campo-rotulo">Como paga a entrada?</span>
+                  <div className="chips" role="radiogroup" aria-label="Forma de pagamento da entrada">
+                    {FORMAS_PAGAMENTO.map((f) => <button key={f.valor} type="button" role="radio" aria-checked={entradaForma === f.valor} className="chip" aria-pressed={entradaForma === f.valor} onClick={() => setEntradaForma(f.valor)}>{f.nome}</button>)}
+                  </div>
                 </div>
               </div>
-            );
-          })}
-          <button type="button" className="btn btn-pequeno" onClick={() => setItens([...itens, { ...ITEM_VAZIO }])}><Icone nome="mais" tamanho={18} /> Adicionar outro item</button>
+              <div className="form-grid">
+                <div>
+                  <span className="campo-rotulo">O resto em quantas parcelas?</span>
+                  <div className="chips" role="radiogroup" aria-label="Número de parcelas">
+                    {[1, 2, 3, 4, 5, 6, 10, 12].map((n) => <button key={n} type="button" role="radio" aria-checked={qtdParcelas === n} className="chip" aria-pressed={qtdParcelas === n} onClick={() => setQtdParcelas(n)}>{n}x</button>)}
+                  </div>
+                </div>
+                <Campo rotulo="Data da 1ª parcela" dica="As outras vêm de 30 em 30 dias.">
+                  <input className="input" type="date" min={hojeISO()} value={primeiraParcela} onChange={(e) => setPrimeiraParcela(e.target.value)} />
+                </Campo>
+              </div>
+              {valorEntrada > 0 && valorEntrada < total && cronograma.length > 0 && (
+                <div className="resumo-pagamento">
+                  <div className="resumo-linha"><span>Paga agora ({FORMAS_PAGAMENTO.find((f) => f.valor === entradaForma)?.nome})</span><strong>{moeda(valorEntrada)}</strong></div>
+                  {cronograma.map((c) => (
+                    <div key={c.numero} className="resumo-linha"><span>Parcela {c.numero} — vence {dataSimples(c.vencimento)}</span><strong>{moeda(c.valor)}</strong></div>
+                  ))}
+                </div>
+              )}
+              {valorEntrada >= total && total > 0 && <Mensagem tipo="aviso">A entrada precisa ser menor que o total. Para pagar tudo agora, escolha “Tudo agora”.</Mensagem>}
+            </div>
+          )}
 
           <h3>4. Entrega (opcional)</h3>
           <div className="form-grid">
@@ -204,8 +281,8 @@ export default function Vendas() {
                     <tr key={v.id} className={v.status === "cancelado" ? "linha-inativa" : ""}>
                       <td>{data(v.data_venda)}</td>
                       <td>{v.cliente_nome}</td>
-                      <td>{v.itens.map((i, k) => <div key={k}>{quantidadeComUnidade(i.quantidade, i.unidade)} de {i.produto_nome}</div>)}</td>
-                      <td>{v.tipo === "a_vista" ? "À vista" : "A prazo"}</td>
+                      <td>{v.itens.map((i, k) => <div key={k}>{quantidadeComUnidade(i.quantidade, i.unidade)} de {i.produto_nome}{i.de_obra && <span className="selo-obra">de obra</span>}</div>)}</td>
+                      <td>{v.tipo === "a_vista" ? "À vista" : v.parcelas && v.parcelas.length ? `Entrada + ${v.parcelas.length}x` : "A prazo"}</td>
                       <td className="num">{moeda(v.valor_total)}</td>
                       <td><span className={`badge ${s.classe}`}>{v.tipo === "a_vista" && v.status !== "cancelado" ? "Pago" : s.rotulo}</span></td>
                       <td><BotaoCancelarVenda venda={v} onFeito={(m) => { setSucesso(m); carregar(); }} onErro={setErro} /></td>

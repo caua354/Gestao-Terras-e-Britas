@@ -6,8 +6,10 @@ import Icone from "./Icone";
 // Menu ordenado do que se usa mais (vender, cobrar) para o que se usa menos (ajuda)
 const ITENS_MENU = [
   { to: "/painel", icone: "painel", rotulo: "Painel" },
-  { to: "/vendas", icone: "vendas", rotulo: "Vendas" },
+  { to: "/vendas", icone: "vendas", rotulo: "Vender" },
+  { to: "/propostas", icone: "proposta", rotulo: "Propostas" },
   { to: "/clientes", icone: "clientes", rotulo: "Clientes" },
+  { to: "/financeiro", icone: "financeiro", rotulo: "Dinheiro" },
   { to: "/estoque", icone: "estoque", rotulo: "Estoque" },
   { to: "/produtos", icone: "itens", rotulo: "Materiais e serviços" },
   { to: "/relatorios", icone: "relatorios", rotulo: "Relatórios" },

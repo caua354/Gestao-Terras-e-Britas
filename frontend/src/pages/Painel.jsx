@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import CabecalhoPagina from "../components/CabecalhoPagina";
 import AlertaEstoque from "../components/AlertaEstoque";
-import GraficoBarras from "../components/GraficoBarras";
+import GraficoVendas from "../components/GraficoVendas";
 import Icone from "../components/Icone";
 import Carregando from "../components/Carregando";
 import { obterMeuId } from "../services/auth";
@@ -11,15 +11,15 @@ import { listarProdutos } from "../services/produtos";
 import { listarClientes } from "../services/clientes";
 import { listarVendas } from "../services/vendas";
 import { obterRelatorioVendas } from "../services/relatorios";
+import { obterBalanco } from "../services/financeiro";
 import { copiarTexto, moeda, hojeISO, somarDias } from "../utils/formatar";
-import { gerarPeriodos, listarMateriais, montarValores, formatoValor } from "../utils/relatorio";
 
 export default function Painel() {
   const nome = localStorage.getItem("sgcc_nome");
   const [linkCatalogo, setLinkCatalogo] = useState("");
   const [copiado, setCopiado] = useState(false);
   const [resumo, setResumo] = useState(null);
-  const [semana, setSemana] = useState(null);
+  const [balanco, setBalanco] = useState(null);
 
   useEffect(() => {
     obterMeuId()
@@ -29,6 +29,7 @@ export default function Painel() {
     const hoje = hojeISO();
     const inicioMes = `${hoje.slice(0, 8)}01`;
     const de = somarDias(hoje, -6);
+    obterBalanco({ periodo: "mes", de: inicioMes, ate: hoje }).then((b) => setBalanco(b.totais)).catch(() => {});
 
     // Indicadores do topo do painel (se falhar, só não aparecem)
     Promise.all([
@@ -46,7 +47,6 @@ export default function Painel() {
           vendidoNoMes: naoCanceladas.reduce((total, v) => total + Number(v.valor_total), 0),
           vendidoHoje
         });
-        setSemana({ de, ate: hoje, linhas: relatorio.linhas });
       })
       .catch(() => setResumo(false));
   }, []);
@@ -61,13 +61,13 @@ export default function Painel() {
     setTimeout(() => setCopiado(false), 2500);
   }
 
-  const materiais = semana ? listarMateriais(semana.linhas) : [];
-
   return (
     <Layout>
-      <CabecalhoPagina icone="painel" titulo={`Olá, ${nome}`} subtitulo="Resumo de hoje da Terras e Britas." />
+      <CabecalhoPagina icone="painel" titulo={`Olá, ${nome}`} subtitulo="Aqui está o resumo da Terras e Britas." />
 
       <AlertaEstoque />
+
+      <GraficoVendas />
 
       {resumo === null && <Carregando texto="Carregando o resumo…" />}
 
@@ -85,46 +85,46 @@ export default function Painel() {
             <span className="indicador-icone"><Icone nome="clientes" tamanho={26} /></span>
             <div><strong>{moeda(resumo.aReceber)}</strong><span className="rotulo">A receber dos clientes</span></div>
           </div>
-          <div className="indicador">
+          <div className={resumo.estoqueBaixo > 0 ? "indicador alerta" : "indicador"}>
             <span className="indicador-icone"><Icone nome="estoque" tamanho={26} /></span>
             <div><strong>{resumo.estoqueBaixo}</strong><span className="rotulo">{resumo.estoqueBaixo === 1 ? "Material acabando" : "Materiais acabando"}</span></div>
           </div>
         </div>
       )}
 
+      {balanco && (
+        <div className="card">
+          <div className="card-cabecalho">
+            <h2>Dinheiro deste mês</h2>
+            <Link to="/financeiro" className="btn btn-pequeno">Ver tudo</Link>
+          </div>
+          <div className="duelo">
+            <div className="duelo-linha entrou">
+              <span className="duelo-nome"><Icone nome="descer" tamanho={22} /> Entrou</span>
+              <div className="duelo-trilho"><div className="duelo-barra" style={{ width: `${Math.max(balanco.entradas, balanco.saidas) ? (balanco.entradas / Math.max(balanco.entradas, balanco.saidas)) * 100 : 0}%` }} /></div>
+              <strong>{moeda(balanco.entradas)}</strong>
+            </div>
+            <div className="duelo-linha saiu">
+              <span className="duelo-nome"><Icone nome="subir" tamanho={22} /> Saiu</span>
+              <div className="duelo-trilho"><div className="duelo-barra" style={{ width: `${Math.max(balanco.entradas, balanco.saidas) ? (balanco.saidas / Math.max(balanco.entradas, balanco.saidas)) * 100 : 0}%` }} /></div>
+              <strong>{moeda(balanco.saidas)}</strong>
+            </div>
+            <div className={balanco.saldo >= 0 ? "duelo-saldo positivo" : "duelo-saldo negativo"}>
+              {balanco.saldo >= 0 ? "Sobrou" : "Faltou"} <strong>{moeda(Math.abs(balanco.saldo))}</strong>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <h2 className="titulo-secao">O que você quer fazer?</h2>
       <div className="acoes-rapidas">
-        <Link to="/vendas" className="acao-rapida"><Icone nome="vendas" tamanho={38} /><div><strong>Nova venda</strong><span>À vista ou a prazo, com entrega</span></div></Link>
-        <Link to="/clientes" className="acao-rapida"><Icone nome="clientes" tamanho={38} /><div><strong>Clientes</strong><span>Cobrar e receber pagamentos</span></div></Link>
+        <Link to="/vendas" className="acao-rapida"><Icone nome="vendas" tamanho={38} /><div><strong>Vender</strong><span>À vista, a prazo ou combinado</span></div></Link>
+        <Link to="/clientes" className="acao-rapida"><Icone nome="clientes" tamanho={38} /><div><strong>Receber de cliente</strong><span>Cobrar e anotar pagamento</span></div></Link>
+        <Link to="/financeiro" className="acao-rapida"><Icone nome="financeiro" tamanho={38} /><div><strong>Anotar um gasto</strong><span>Diesel, peça, funcionário…</span></div></Link>
+        <Link to="/propostas" className="acao-rapida"><Icone nome="proposta" tamanho={38} /><div><strong>Fazer proposta</strong><span>Montar e enviar pelo WhatsApp</span></div></Link>
         <Link to="/estoque" className="acao-rapida"><Icone nome="estoque" tamanho={38} /><div><strong>Estoque</strong><span>Quanto tem de cada material</span></div></Link>
         <Link to="/relatorios" className="acao-rapida"><Icone nome="relatorios" tamanho={38} /><div><strong>Relatórios</strong><span>Vendas por dia, semana e mês</span></div></Link>
       </div>
-
-      {semana && (
-        <div className="card">
-          <div className="card-cabecalho">
-            <h2>Vendas dos últimos 7 dias</h2>
-            <Link to="/relatorios" className="btn btn-pequeno">Ver relatório completo</Link>
-          </div>
-          {semana.linhas.length === 0 ? (
-            <p className="vazio">Nenhuma venda nos últimos 7 dias. Quando você registrar vendas, elas aparecem aqui.</p>
-          ) : (
-            <>
-              <GraficoBarras
-                periodos={gerarPeriodos("dia", semana.de, semana.ate)}
-                series={materiais}
-                valores={montarValores(semana.linhas, "valor", null)}
-                formato={formatoValor}
-                descricao="Vendas em reais por dia nos últimos 7 dias, separadas por material"
-              />
-              <div className="legenda">
-                {materiais.map((m) => (
-                  <span key={m.id} className="legenda-item"><span className="legenda-cor" style={{ background: m.cor }} />{m.nome}</span>
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
 
       {linkCatalogo && (
         <div className="caixa-link">

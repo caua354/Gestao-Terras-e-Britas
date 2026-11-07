@@ -171,3 +171,30 @@ export async function copiarTexto(texto) {
     return false;
   }
 }
+
+// ---------- Gastos e propostas ----------
+
+export const CATEGORIAS_DESPESA = [
+  { valor: "combustivel", nome: "Combustível", icone: "caminhao" },
+  { valor: "manutencao", nome: "Manutenção", icone: "maquina" },
+  { valor: "funcionarios", nome: "Funcionários", icone: "clientes" },
+  { valor: "pecas", nome: "Peças", icone: "itens" },
+  { valor: "materiais", nome: "Materiais", icone: "estoque" },
+  { valor: "impostos", nome: "Impostos e taxas", icone: "extrato" },
+  { valor: "outros", nome: "Outros", icone: "dinheiro" }
+];
+
+export function categoriaDespesa(valor) {
+  return CATEGORIAS_DESPESA.find((c) => c.valor === valor) || CATEGORIAS_DESPESA[CATEGORIAS_DESPESA.length - 1];
+}
+
+export const STATUS_PROPOSTA = {
+  rascunho: { rotulo: "Rascunho", classe: "badge-neutro" },
+  enviada: { rotulo: "Enviada", classe: "badge-aviso" },
+  aceita: { rotulo: "Aceita", classe: "badge-ok" },
+  recusada: { rotulo: "Recusada", classe: "badge-erro" }
+};
+
+export function statusProposta(status) {
+  return STATUS_PROPOSTA[status] || STATUS_PROPOSTA.rascunho;
+}

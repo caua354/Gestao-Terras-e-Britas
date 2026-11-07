@@ -86,3 +86,19 @@ export function moedaCompacta(v) {
 export function formatoValor(v, compacto = false) {
   return compacto ? moedaCompacta(v) : moeda(v);
 }
+
+// Atalhos de período (quantos dias, semanas ou meses mostrar)
+export const PRESETS = {
+  dia: [{ r: "7 dias", n: 7 }, { r: "14 dias", n: 14 }, { r: "30 dias", n: 30 }],
+  semana: [{ r: "4 semanas", n: 4 }, { r: "8 semanas", n: 8 }, { r: "12 semanas", n: 12 }],
+  mes: [{ r: "3 meses", n: 3 }, { r: "6 meses", n: 6 }, { r: "12 meses", n: 12 }]
+};
+
+export function inicioDoPeriodo(periodo, n, hoje) {
+  if (periodo === "dia") return somarDias(hoje, -(n - 1));
+  if (periodo === "semana") return somarDias(hoje, -(n * 7 - 1));
+  let [a, m] = hoje.split("-").map(Number);
+  m -= n - 1;
+  while (m < 1) { m += 12; a -= 1; }
+  return `${a}-${String(m).padStart(2, "0")}-01`;
+}
