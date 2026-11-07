@@ -29,6 +29,12 @@ const TRACOS = {
   link: <><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" /></>,
   copiar: <><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></>,
   entrada: <><path d="M12 3v12M7 10l5 5 5-5M4 21h16" /></>,
+  proposta: <><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /><path d="m16 18 1.5 1.5L20 16" /></>,
+  financeiro: <><path d="M12 3v18M16 7.5c0-1.7-1.8-3-4-3s-4 1.2-4 3 1.6 2.6 4 3 4 1.3 4 3-1.8 3-4 3-4-1.3-4-3" /></>,
+  subir: <><path d="M12 19V5M5 12l7-7 7 7" /></>,
+  descer: <><path d="M12 5v14M19 12l-7 7-7-7" /></>,
+  imprimir: <><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2" /><rect x="6" y="14" width="12" height="7" /></>,
+  grafico: <><path d="M3 3v18h18" /><path d="m7 15 4-5 3 3 5-7" /></>,
   desativar: <><circle cx="12" cy="12" r="9" /><path d="m5.6 5.6 12.8 12.8" /></>
 };
 

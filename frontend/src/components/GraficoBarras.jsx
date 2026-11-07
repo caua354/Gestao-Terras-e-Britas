@@ -27,7 +27,7 @@ export default function GraficoBarras({ periodos, series, valores, formato, desc
 
   return (
     <div className="grafico-rolagem">
-      <svg className="grafico" width={largura} height={alturaTotal} viewBox={`0 0 ${largura} ${alturaTotal}`} role="img" aria-label={descricao}>
+      <svg className="grafico" width={largura} style={{ width: "100%", minWidth: Math.min(largura, 900), maxWidth: margemEsq + periodos.length * 120 + 40, display: "block", margin: "0 auto" }} height={alturaTotal} viewBox={`0 0 ${largura} ${alturaTotal}`} role="img" aria-label={descricao}>
         {linhas.map((v) => (
           <g key={v}>
             <line x1={margemEsq} x2={largura - 8} y1={y(v)} y2={y(v)} stroke={v === 0 ? "#262626" : "#d9d2c3"} strokeWidth={v === 0 ? 2 : 1} />

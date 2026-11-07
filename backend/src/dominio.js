@@ -19,3 +19,24 @@ export const STATUS_VENDA = ["aberto", "parcial", "quitado", "cancelado"];
 export const UNIDADE_PADRAO = { material: "un", servico: "servico", locacao: "hora" };
 
 export const arredondar = (n) => Math.round(Number(n) * 100) / 100;
+
+// Categorias de gasto (despesas) da empresa
+export const CATEGORIAS_DESPESA = ["combustivel", "manutencao", "funcionarios", "pecas", "materiais", "impostos", "outros"];
+
+// Situação de uma proposta (orçamento) enviada ao cliente
+export const STATUS_PROPOSTA = ["rascunho", "enviada", "aceita", "recusada"];
+
+export const REGEX_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+// Data de hoje no horário de Brasília (AAAA-MM-DD), com deslocamento opcional em dias
+export function hojeSP(deslocamentoDias = 0) {
+  const d = new Date(Date.now() + deslocamentoDias * 86400000);
+  return d.toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+}
+
+// Soma dias a uma data AAAA-MM-DD
+export function somarDiasISO(dataISO, dias) {
+  const d = new Date(`${dataISO}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + dias);
+  return d.toISOString().slice(0, 10);
+}

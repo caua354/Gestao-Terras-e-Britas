@@ -5,8 +5,9 @@ import Campo from "../components/Campo";
 import Mensagem from "../components/Mensagem";
 import Carregando from "../components/Carregando";
 import EstadoVazio from "../components/EstadoVazio";
+import Confirmar from "../components/Confirmar";
 import Icone from "../components/Icone";
-import { listarClientes, criarCliente, atualizarCliente, obterExtrato } from "../services/clientes";
+import { listarClientes, criarCliente, atualizarCliente, obterExtrato, removerCliente, reativarCliente } from "../services/clientes";
 import { listarVendas, registrarPagamento } from "../services/vendas";
 import { moeda, data, FORMAS_PAGAMENTO, mascaraTelefone, mascaraCpfCnpj, linkWhatsApp, copiarTexto } from "../utils/formatar";
 
@@ -27,17 +28,34 @@ export default function Clientes() {
   const [extrato, setExtrato] = useState(null);
   const [pagamento, setPagamento] = useState(null);
   const painelRef = useRef(null);
+  const [arquivados, setArquivados] = useState(false);
+  const [remover, setRemover] = useState(null);
 
   async function carregar() {
     try {
-      setClientes(await listarClientes());
+      setClientes(await listarClientes(arquivados));
     } catch (err) {
       setErro(err.message);
     } finally {
       setCarregando(false);
     }
   }
-  useEffect(() => { carregar(); }, []);
+  useEffect(() => { setCarregando(true); carregar(); }, [arquivados]);
+
+  async function confirmarRemover() {
+    const c = remover;
+    setRemover(null); setErro(""); setSucesso("");
+    try {
+      const r = await removerCliente(c.id);
+      setSucesso(r.mensagem);
+      await carregar();
+    } catch (err) { setErro(err.message); }
+  }
+  async function trazerDeVolta(c) {
+    setErro(""); setSucesso("");
+    try { const r = await reativarCliente(c.id); setSucesso(r.mensagem); await carregar(); }
+    catch (err) { setErro(err.message); }
+  }
 
   const digitosTel = form.telefone.replace(/\D/g, "");
   const digitosDoc = form.cpf_cnpj.replace(/\D/g, "");
@@ -200,6 +218,10 @@ export default function Clientes() {
       </div>
 
       <div className="card">
+        <div className="chips" role="group" aria-label="Quais clientes mostrar" style={{ marginBottom: 14 }}>
+          <button type="button" className="chip" aria-pressed={!arquivados} onClick={() => setArquivados(false)}>Clientes</button>
+          <button type="button" className="chip" aria-pressed={arquivados} onClick={() => setArquivados(true)}>Arquivados</button>
+        </div>
         <div className="barra-filtros">
           <div className="busca">
             <Icone nome="busca" tamanho={22} />
@@ -207,8 +229,8 @@ export default function Clientes() {
           </div>
         </div>
         {carregando ? <Carregando texto="Carregando os clientes…" /> : clientes.length === 0 ? (
-          <EstadoVazio icone="clientes" titulo="Nenhum cliente cadastrado" texto="Cadastre quem compra de você para registrar vendas e cobrar pelo WhatsApp.">
-            <button type="button" className="btn btn-primario" onClick={abrirNovo}><Icone nome="mais" tamanho={22} /> Cadastrar o primeiro cliente</button>
+          <EstadoVazio icone="clientes" titulo={arquivados ? "Nenhum cliente arquivado" : "Nenhum cliente cadastrado"} texto={arquivados ? "Quando você arquivar um cliente, ele aparece aqui." : "Cadastre quem compra de você para registrar vendas e cobrar pelo WhatsApp."}>
+            {!arquivados && <button type="button" className="btn btn-primario" onClick={abrirNovo}><Icone nome="mais" tamanho={22} /> Cadastrar o primeiro cliente</button>}
           </EstadoVazio>
         ) : visiveis.length === 0 ? (
           <EstadoVazio icone="busca" titulo="Nenhum cliente encontrado" texto="Confira o nome ou o telefone digitado." />
@@ -234,11 +256,18 @@ export default function Clientes() {
                       </td>
                       <td className="num">{deve ? <span className="badge badge-erro">{moeda(c.saldo_devedor)}</span> : <span className="badge badge-ok"><Icone nome="check" tamanho={16} /> Em dia</span>}</td>
                       <td>
-                        <div className="acoes">
-                          <button type="button" className="btn btn-pequeno" onClick={() => abrirExtrato(c)}><Icone nome="extrato" tamanho={18} /> Cobrar</button>
-                          {deve && <button type="button" className="btn btn-pequeno btn-primario" onClick={() => abrirPagamento(c)}><Icone nome="dinheiro" tamanho={18} /> Receber</button>}
-                          <button type="button" className="btn btn-pequeno" onClick={() => iniciarEdicao(c)}><Icone nome="editar" tamanho={18} /> Editar</button>
-                        </div>
+                        {arquivados ? (
+                          <div className="acoes">
+                            <button type="button" className="btn btn-pequeno btn-primario" onClick={() => trazerDeVolta(c)}><Icone nome="voltar" tamanho={18} /> Trazer de volta</button>
+                          </div>
+                        ) : (
+                          <div className="acoes">
+                            <button type="button" className="btn btn-pequeno" onClick={() => abrirExtrato(c)}><Icone nome="extrato" tamanho={18} /> Cobrar</button>
+                            {deve && <button type="button" className="btn btn-pequeno btn-primario" onClick={() => abrirPagamento(c)}><Icone nome="dinheiro" tamanho={18} /> Receber</button>}
+                            <button type="button" className="btn btn-pequeno" onClick={() => iniciarEdicao(c)}><Icone nome="editar" tamanho={18} /> Editar</button>
+                            <button type="button" className="btn btn-pequeno btn-perigo" onClick={() => setRemover(c)}><Icone nome="lixeira" tamanho={18} /> {c.tem_historico ? "Arquivar" : "Excluir"}</button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   );
@@ -248,6 +277,17 @@ export default function Clientes() {
           </div>
         )}
       </div>
+      <Confirmar
+        aberto={!!remover}
+        perigo
+        titulo={remover?.tem_historico ? "Arquivar este cliente?" : "Excluir este cliente?"}
+        texto={remover ? (remover.tem_historico
+          ? `${remover.nome} tem vendas registradas, então ele não é apagado: só some da lista e da tela de vender. As vendas antigas continuam no histórico e você pode trazê-lo de volta em “Arquivados”.`
+          : `${remover.nome} ainda não tem nenhuma venda e será apagado de vez. Não dá para desfazer.`) : ""}
+        rotuloConfirmar={remover?.tem_historico ? "Sim, arquivar" : "Sim, excluir"}
+        onConfirmar={confirmarRemover}
+        onCancelar={() => setRemover(null)}
+      />
     </Layout>
   );
 }

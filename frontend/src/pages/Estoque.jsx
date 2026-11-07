@@ -173,7 +173,7 @@ export default function Estoque() {
           <div className="barra-filtros">
             <div className="busca">
               <Icone nome="busca" tamanho={22} />
-              <input className="input" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar material (ex.: areia vermelha)" aria-label="Buscar material" />
+              <input className="input" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar material (ex.: terra vermelha)" aria-label="Buscar material" />
             </div>
             <div className="chips" role="group" aria-label="Filtrar por situação">
               <button type="button" className="chip" aria-pressed={filtro === "todos"} onClick={() => setFiltro("todos")}>Todos ({materiais.length})</button>

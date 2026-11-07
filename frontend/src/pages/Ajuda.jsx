@@ -42,7 +42,7 @@ const TOPICOS = [
     titulo: "Como ver quanto material ainda tem",
     passos: [
       <>Abra <Link to="/estoque">Estoque</Link>. Cada material aparece como uma pilha: quanto mais cheia, mais material no pátio.</>,
-      "Digite o nome no campo de busca (por exemplo, “areia vermelha”) para achar rápido.",
+      "Digite o nome no campo de busca (por exemplo, “terra vermelha”) para achar rápido.",
       "A linha tracejada na pilha mostra o estoque mínimo. Abaixo dela, o material está acabando.",
       "Chegou carga nova? Clique em “Registrar entrada” e digite a quantidade que chegou."
     ]

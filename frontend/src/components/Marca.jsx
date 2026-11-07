@@ -1,23 +1,18 @@
 import { useState } from "react";
 import { empresa } from "../empresa";
 
-// Logo da empresa. Usa /logo.png (pasta public); se o arquivo não existir, mostra o nome em texto.
-export default function Marca({ claro = false }) {
+// Marca da empresa: símbolo (public/logo.png) + nome em destaque, sempre em texto.
+// Se o arquivo do símbolo não existir, mostra só o nome.
+export default function Marca({ claro = false, grande = false }) {
   const [semLogo, setSemLogo] = useState(false);
-
-  if (!semLogo) {
-    return (
-      <img
-        className="marca-logo"
-        src={empresa.logo}
-        alt={empresa.nomeCompleto}
-        onError={() => setSemLogo(true)}
-      />
-    );
-  }
+  const classe = `marca${claro ? " marca-claro" : ""}${grande ? " marca-grande" : ""}`;
   return (
-    <span className={claro ? "marca-texto marca-claro" : "marca-texto"}>
-      <b>Terras</b> e <b>Britas</b>
+    <span className={classe}>
+      {!semLogo && <img className="marca-simbolo" src={empresa.logo} alt="" onError={() => setSemLogo(true)} />}
+      <span className="marca-nome">
+        <span className="marca-linha"><b>Terras</b> e <b>Britas</b></span>
+        <span className="marca-sub">Terraplanagem</span>
+      </span>
     </span>
   );
 }

@@ -8,6 +8,8 @@ import Clientes from "./pages/Clientes";
 import Vendas from "./pages/Vendas";
 import Historico from "./pages/Historico";
 import Relatorios from "./pages/Relatorios";
+import Financeiro from "./pages/Financeiro";
+import Propostas from "./pages/Propostas";
 import Ajuda from "./pages/Ajuda";
 import Catalogo from "./pages/Catalogo";
 
@@ -34,6 +36,8 @@ export default function App() {
         <Route path="/vendas" element={<RotaProtegida><Vendas /></RotaProtegida>} />
         <Route path="/historico" element={<RotaProtegida><Historico /></RotaProtegida>} />
         <Route path="/relatorios" element={<RotaProtegida><Relatorios /></RotaProtegida>} />
+        <Route path="/financeiro" element={<RotaProtegida><Financeiro /></RotaProtegida>} />
+        <Route path="/propostas" element={<RotaProtegida><Propostas /></RotaProtegida>} />
         <Route path="/ajuda" element={<RotaProtegida><Ajuda /></RotaProtegida>} />
 
         <Route path="/" element={<Navigate to="/painel" replace />} />

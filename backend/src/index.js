@@ -8,6 +8,9 @@ import clientesRoutes from "./routes/clientes.js";
 import vendasRoutes from "./routes/vendas.js";
 import pagamentosRoutes from "./routes/pagamentos.js";
 import relatoriosRoutes from "./routes/relatorios.js";
+import despesasRoutes from "./routes/despesas.js";
+import financeiroRoutes from "./routes/financeiro.js";
+import propostasRoutes from "./routes/propostas.js";
 import { autenticar } from "./middleware/autenticar.js";
 import { migrar } from "./db/migrar.js";
 
@@ -60,6 +63,9 @@ app.use("/", clientesRoutes);
 app.use("/", vendasRoutes);
 app.use("/", pagamentosRoutes);
 app.use("/", relatoriosRoutes);
+app.use("/", despesasRoutes);
+app.use("/", financeiroRoutes);
+app.use("/", propostasRoutes);
 
 // Usado pelo front-end para descobrir o ID do comerciante logado (link do catálogo)
 app.get("/me", autenticar, (req, res) => {
