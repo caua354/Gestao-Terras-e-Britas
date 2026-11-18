@@ -12,6 +12,11 @@ function validarProposta(body) {
   if (clienteNome.length > 120) return { erro: "O nome do cliente pode ter no máximo 120 caracteres." };
 
   const titulo = body.titulo ? String(body.titulo).trim().slice(0, 150) : null;
+  const documento = body.cliente_documento ? String(body.cliente_documento).replace(/\D/g, "").slice(0, 14) : null;
+  if (documento && documento.length !== 11 && documento.length !== 14) return { erro: "CPF tem 11 números e CNPJ tem 14." };
+  const localObra = body.local_obra ? String(body.local_obra).trim().slice(0, 200) : null;
+  const objeto = body.objeto ? String(body.objeto).trim() : null;
+  const condicoesGerais = body.condicoes_gerais ? String(body.condicoes_gerais).trim() : null;
   const telefone = body.cliente_telefone ? String(body.cliente_telefone).replace(/\D/g, "").slice(0, 20) : null;
 
   if (!Array.isArray(body.itens) || body.itens.length === 0 || body.itens.length > 40) {
@@ -46,6 +51,10 @@ function validarProposta(body) {
       cliente_id: Number.isInteger(Number(body.cliente_id)) && Number(body.cliente_id) > 0 ? Number(body.cliente_id) : null,
       cliente_nome: clienteNome,
       cliente_telefone: telefone,
+      cliente_documento: documento,
+      local_obra: localObra,
+      objeto,
+      condicoes_gerais: condicoesGerais,
       titulo,
       itens,
       valor_total: arredondar(valorTotal).toFixed(2),
@@ -57,7 +66,7 @@ function validarProposta(body) {
   };
 }
 
-const COLUNAS = `id, cliente_id, cliente_nome, cliente_telefone, titulo, itens, valor_total,
+const COLUNAS = `id, cliente_id, cliente_nome, cliente_telefone, cliente_documento, local_obra, objeto, condicoes_gerais, titulo, itens, valor_total,
   to_char(validade, 'YYYY-MM-DD') AS validade, condicoes, observacao, status, criado_em`;
 
 const formatar = (r) => ({ ...r, valor_total: Number(r.valor_total) });
@@ -71,10 +80,11 @@ router.post("/propostas", async (req, res) => {
       if (c.rows.length === 0) return res.status(400).json({ erro: "Cliente não encontrado." });
     }
     const { rows } = await pool.query(
-      `INSERT INTO propostas (usuario_id, cliente_id, cliente_nome, cliente_telefone, titulo, itens, valor_total, validade, condicoes, observacao, status)
-       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8, $9, $10, $11) RETURNING ${COLUNAS}`,
-      [req.usuarioId, dados.cliente_id, dados.cliente_nome, dados.cliente_telefone, dados.titulo, JSON.stringify(dados.itens),
-       dados.valor_total, dados.validade, dados.condicoes, dados.observacao, dados.status]
+      `INSERT INTO propostas (usuario_id, cliente_id, cliente_nome, cliente_telefone, cliente_documento, local_obra, objeto, condicoes_gerais,
+         titulo, itens, valor_total, validade, condicoes, observacao, status)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, $11, $12, $13, $14, $15) RETURNING ${COLUNAS}`,
+      [req.usuarioId, dados.cliente_id, dados.cliente_nome, dados.cliente_telefone, dados.cliente_documento, dados.local_obra, dados.objeto,
+       dados.condicoes_gerais, dados.titulo, JSON.stringify(dados.itens), dados.valor_total, dados.validade, dados.condicoes, dados.observacao, dados.status]
     );
     return res.status(201).json(formatar(rows[0]));
   } catch (err) {
@@ -103,11 +113,12 @@ router.put("/propostas/:id", async (req, res) => {
   if (erro) return res.status(400).json({ erro });
   try {
     const { rows } = await pool.query(
-      `UPDATE propostas SET cliente_id = $1, cliente_nome = $2, cliente_telefone = $3, titulo = $4, itens = $5::jsonb,
-         valor_total = $6, validade = $7, condicoes = $8, observacao = $9, status = $10
-       WHERE id = $11 AND usuario_id = $12 RETURNING ${COLUNAS}`,
-      [dados.cliente_id, dados.cliente_nome, dados.cliente_telefone, dados.titulo, JSON.stringify(dados.itens),
-       dados.valor_total, dados.validade, dados.condicoes, dados.observacao, dados.status, id, req.usuarioId]
+      `UPDATE propostas SET cliente_id = $1, cliente_nome = $2, cliente_telefone = $3, cliente_documento = $4, local_obra = $5,
+         objeto = $6, condicoes_gerais = $7, titulo = $8, itens = $9::jsonb,
+         valor_total = $10, validade = $11, condicoes = $12, observacao = $13, status = $14
+       WHERE id = $15 AND usuario_id = $16 RETURNING ${COLUNAS}`,
+      [dados.cliente_id, dados.cliente_nome, dados.cliente_telefone, dados.cliente_documento, dados.local_obra, dados.objeto, dados.condicoes_gerais,
+       dados.titulo, JSON.stringify(dados.itens), dados.valor_total, dados.validade, dados.condicoes, dados.observacao, dados.status, id, req.usuarioId]
     );
     if (rows.length === 0) return res.status(404).json({ erro: "Proposta não encontrada." });
     return res.json(formatar(rows[0]));

@@ -8,9 +8,11 @@ import { gerarPeriodos, listarMateriais, montarValores, PRESETS, inicioDoPeriodo
 const formato = (v, compacto) => (compacto && v >= 1000 ? `R$ ${(v / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil` : moeda(v));
 
 // Gráfico de vendas do Painel: botões grandes para escolher Dia / Semana / Mês e quanto tempo mostrar.
-export default function GraficoVendas() {
-  const [periodo, setPeriodo] = useState("dia");
-  const [indice, setIndice] = useState(0);
+export default function GraficoVendas({ periodo: periodoPai, aoMudarPeriodo }) {
+  const [periodoInterno, setPeriodoInterno] = useState("mes");
+  const periodo = periodoPai || periodoInterno;
+  const setPeriodo = (v) => { setPeriodoInterno(v); if (aoMudarPeriodo) aoMudarPeriodo(v); };
+  const [indice, setIndice] = useState(1);
   const [linhas, setLinhas] = useState(null);
   const [erro, setErro] = useState(false);
 
@@ -40,7 +42,7 @@ export default function GraficoVendas() {
         <div className="grafico-botoes">
           <div className="segmentos" role="group" aria-label="Ver vendas por">
             {[["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"]].map(([v, r]) => (
-              <button key={v} type="button" aria-pressed={periodo === v} onClick={() => { setPeriodo(v); setIndice(0); }}>{r}</button>
+              <button key={v} type="button" aria-pressed={periodo === v} onClick={() => { setPeriodo(v); setIndice(v === "mes" ? 1 : 0); }}>{r}</button>
             ))}
           </div>
           <div className="chips" role="group" aria-label="Quanto tempo mostrar">

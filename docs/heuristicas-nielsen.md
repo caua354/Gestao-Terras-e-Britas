@@ -24,10 +24,16 @@ Documento de apoio à avaliação de usabilidade. Cada heurística aparece com o
 - **Sistema específico:** itens de três tipos (material, serviço, locação), com unidades de obra (m³, viagem, hora, diária).
 
 
-## Atualização — novas telas (Vender combinado, Dinheiro, Propostas, Painel)
+## Atualização — novas telas (Vender combinado, Faturamento, Propostas, Painel)
 
 - **Reconhecimento em vez de memorização:** o Relatório e o gráfico do Painel usam botões visíveis (Dia / Semana / Mês e períodos) no lugar de listas suspensas; o tipo de gasto aparece como botões com ícone.
 - **Correspondência com o mundo real:** pagamento descrito como "Tudo agora", "Uma parte agora e o resto em parcelas" e "Paga depois"; material de obra descrito como "Material retirado de uma obra".
 - **Visibilidade do estado do sistema:** o resumo de entrada + parcelas (valores e datas) aparece antes de registrar a venda; o Painel mostra Entrou × Saiu do mês.
 - **Prevenção de erros:** entrada não pode ser maior ou igual ao total; confirmação antes de apagar gasto ou proposta.
 - **Controle do usuário:** proposta pode ser editada, reenviada pelo WhatsApp, impressa ou salva em PDF.
+
+## Atualização — modelo de proposta e cadastros
+
+- **Reconhecimento em vez de memorização:** gastos podem ser anotados escolhendo equipamento, funcionário ou material já cadastrados, sem digitar; a descrição é preenchida sozinha.
+- **Consistência e padrões:** a proposta é preenchida em um modelo que tem o mesmo formato do documento impresso e assinado (objeto, itens, condições, aceite).
+- **Flexibilidade e eficiência:** observações são opcionais em gastos e cadastros; o painel abre direto nas vendas do mês e não repete números já mostrados no gráfico.

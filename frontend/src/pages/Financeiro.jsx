@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import Layout from "../components/Layout";
 import CabecalhoPagina from "../components/CabecalhoPagina";
 import Campo from "../components/Campo";
@@ -9,8 +10,9 @@ import Confirmar from "../components/Confirmar";
 import GraficoBalanco from "../components/GraficoBalanco";
 import Icone from "../components/Icone";
 import { obterBalanco } from "../services/financeiro";
+import { listarCadastros } from "../services/cadastros";
 import { listarDespesas, criarDespesa, excluirDespesa } from "../services/despesas";
-import { moeda, dataSimples, hojeISO, CATEGORIAS_DESPESA, categoriaDespesa, FORMAS_PAGAMENTO } from "../utils/formatar";
+import { moeda, dataSimples, hojeISO, CATEGORIAS_DESPESA, categoriaDespesa, FORMAS_PAGAMENTO, CADASTRO_POR_CATEGORIA, TIPOS_CADASTRO } from "../utils/formatar";
 import { gerarPeriodos, rotuloLongo, PRESETS, inicioDoPeriodo } from "../utils/relatorio";
 
 const num = (v) => Number(String(v).replace(",", "."));
@@ -52,11 +54,37 @@ export default function Financeiro() {
   const [tentou, setTentou] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [excluir, setExcluir] = useState(null);
+  const [cadastros, setCadastros] = useState([]);
+  const [cadastroId, setCadastroId] = useState(null);
+  const [descAuto, setDescAuto] = useState(false);
+  const [obsGasto, setObsGasto] = useState("");
 
   const carregarGastos = useCallback(() => {
     listarDespesas({ de: inicioDoPeriodo("mes", 3, hojeISO()) }).then(setGastos).catch((e) => setErro(e.message));
   }, []);
   useEffect(() => { carregarGastos(); }, [carregarGastos]);
+  useEffect(() => { listarCadastros().then(setCadastros).catch(() => {}); }, []);
+
+  const opcoes = cadastros.filter((c) => (CADASTRO_POR_CATEGORIA[categoria] || []).includes(c.tipo));
+
+  function escolherCategoria(v) {
+    if (v === categoria) return;
+    setCategoria(v);
+    if (cadastroId) {
+      setCadastroId(null);
+      if (descAuto) { setDescricao(""); setDescAuto(false); }
+    }
+  }
+  function escolherCadastro(c) {
+    if (cadastroId === c.id) {
+      setCadastroId(null);
+      if (descAuto) { setDescricao(""); setDescAuto(false); }
+      return;
+    }
+    setCadastroId(c.id);
+    setDescricao(`${categoriaDespesa(categoria).nome} — ${c.nome}`);
+    setDescAuto(true);
+  }
 
   async function salvarGasto(e) {
     e.preventDefault();
@@ -64,9 +92,9 @@ export default function Financeiro() {
     if (!descricao.trim() || !(num(valor) > 0)) { setErro("Escreva com o que foi o gasto e o valor."); return; }
     setEnviando(true);
     try {
-      await criarDespesa({ descricao: descricao.trim(), valor: num(valor), categoria, data_despesa: dataGasto || hoje, forma_pagamento: forma || undefined });
+      await criarDespesa({ descricao: descricao.trim(), valor: num(valor), categoria, data_despesa: dataGasto || hoje, forma_pagamento: forma || undefined, cadastro_id: cadastroId || undefined, observacao: obsGasto.trim() || undefined });
       setSucesso(`Gasto de ${moeda(num(valor))} anotado.`);
-      setDescricao(""); setValor(""); setForma(""); setTentou(false); setDataGasto(hoje);
+      setDescricao(""); setValor(""); setForma(""); setTentou(false); setCadastroId(null); setDescAuto(false); setObsGasto(""); setDataGasto(hoje);
       carregarGastos(); carregarBalanco();
     } catch (err) { setErro(err.message); }
     finally { setEnviando(false); }
@@ -86,7 +114,7 @@ export default function Financeiro() {
 
   return (
     <Layout>
-      <CabecalhoPagina icone="financeiro" titulo="Dinheiro" subtitulo="Quanto entrou, quanto saiu e o que sobrou." />
+      <CabecalhoPagina icone="financeiro" titulo="Faturamento" subtitulo="Quanto entrou, quanto saiu e o que sobrou." />
 
       <Mensagem tipo="sucesso" onFechar={() => setSucesso("")}>{sucesso}</Mensagem>
       <Mensagem tipo="erro" onFechar={() => setErro("")}>{erro}</Mensagem>
@@ -189,14 +217,30 @@ export default function Financeiro() {
             <span className="campo-rotulo">Tipo de gasto</span>
             <div className="categorias" role="radiogroup" aria-label="Tipo de gasto">
               {CATEGORIAS_DESPESA.map((c) => (
-                <button key={c.valor} type="button" role="radio" aria-checked={categoria === c.valor} className="categoria" onClick={() => setCategoria(c.valor)}>
+                <button key={c.valor} type="button" role="radio" aria-checked={categoria === c.valor} className="categoria" onClick={() => escolherCategoria(c.valor)}>
                   <Icone nome={c.icone} tamanho={28} /><span>{c.nome}</span>
                 </button>
               ))}
             </div>
+            {categoria !== "impostos" && (
+              <div className="escolha-cadastro">
+                <span className="campo-rotulo">Escolha da lista <small>(opcional)</small></span>
+                {opcoes.length > 0 ? (
+                  <div className="chips" role="group" aria-label="Escolher da lista de cadastros">
+                    {opcoes.map((c) => (
+                      <button key={c.id} type="button" className="chip" aria-pressed={cadastroId === c.id} onClick={() => escolherCadastro(c)}>
+                        {c.nome}{categoria === "outros" ? ` · ${TIPOS_CADASTRO.find((t) => t.valor === c.tipo).singular}` : ""}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="dica">Nada cadastrado para este tipo de gasto. <Link to="/cadastros">Cadastrar agora</Link> ou digite abaixo.</p>
+                )}
+              </div>
+            )}
             <div className="form-grid">
               <Campo rotulo="Com o que foi?" obrigatorio erro={tentou && !descricao.trim() ? "Escreva com o que foi o gasto." : ""}>
-                <input className="input" value={descricao} onChange={(e) => setDescricao(e.target.value)} placeholder="Ex.: Diesel do caminhão" maxLength={150} />
+                <input className="input" value={descricao} onChange={(e) => { setDescricao(e.target.value); setDescAuto(false); }} placeholder="Ex.: Diesel do caminhão" maxLength={150} />
               </Campo>
               <Campo rotulo="Quanto gastou?" obrigatorio sufixo="R$" erro={tentou && !(num(valor) > 0) ? "Digite o valor." : ""}>
                 <input className="input com-sufixo" type="number" inputMode="decimal" min="0" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="0,00" />
@@ -211,6 +255,9 @@ export default function Financeiro() {
                 </select>
               </Campo>
             </div>
+            <Campo rotulo="Observação (se quiser)" dica="Opcional.">
+              <textarea className="input" rows={2} value={obsGasto} onChange={(e) => setObsGasto(e.target.value)} maxLength={500} />
+            </Campo>
             <button type="submit" className="btn btn-primario" disabled={enviando}><Icone nome="check" tamanho={22} /> {enviando ? "Salvando…" : "Salvar gasto"}</button>
           </form>
 
@@ -226,7 +273,7 @@ export default function Financeiro() {
                     {gastos.map((g) => (
                       <tr key={g.id}>
                         <td>{dataSimples(g.data_despesa)}</td>
-                        <td>{g.descricao}</td>
+                        <td>{g.descricao}{g.observacao && <small className="obs-gasto">{g.observacao}</small>}</td>
                         <td>{categoriaDespesa(g.categoria).nome}</td>
                         <td className="num texto-vermelho"><strong>{moeda(g.valor)}</strong></td>
                         <td><button type="button" className="btn btn-pequeno btn-perigo" onClick={() => setExcluir(g)}><Icone nome="lixeira" tamanho={18} /> Apagar</button></td>
