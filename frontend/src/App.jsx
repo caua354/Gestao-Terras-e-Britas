@@ -10,6 +10,7 @@ import Historico from "./pages/Historico";
 import Relatorios from "./pages/Relatorios";
 import Financeiro from "./pages/Financeiro";
 import Propostas from "./pages/Propostas";
+import Cadastros from "./pages/Cadastros";
 import Ajuda from "./pages/Ajuda";
 import Catalogo from "./pages/Catalogo";
 
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/historico" element={<RotaProtegida><Historico /></RotaProtegida>} />
         <Route path="/relatorios" element={<RotaProtegida><Relatorios /></RotaProtegida>} />
         <Route path="/financeiro" element={<RotaProtegida><Financeiro /></RotaProtegida>} />
+        <Route path="/cadastros" element={<RotaProtegida><Cadastros /></RotaProtegida>} />
         <Route path="/propostas" element={<RotaProtegida><Propostas /></RotaProtegida>} />
         <Route path="/ajuda" element={<RotaProtegida><Ajuda /></RotaProtegida>} />
 

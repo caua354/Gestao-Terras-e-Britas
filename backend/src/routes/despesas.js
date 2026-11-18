@@ -23,8 +23,9 @@ function validarDespesa(body) {
   const forma = body.forma_pagamento || null;
   if (forma && !FORMAS_PAGAMENTO.includes(forma)) return { erro: "Forma de pagamento inválida." };
 
-  const observacao = body.observacao ? String(body.observacao).trim() : null;
-  return { dados: { descricao, valor: valor.toFixed(2), categoria, data, forma, observacao } };
+  const observacao = body.observacao ? String(body.observacao).trim().slice(0, 500) : null;
+  const cadastroId = Number.isInteger(Number(body.cadastro_id)) && Number(body.cadastro_id) > 0 ? Number(body.cadastro_id) : null;
+  return { dados: { descricao, valor: valor.toFixed(2), categoria, data, forma, observacao, cadastroId } };
 }
 
 // Registrar um gasto
@@ -32,10 +33,14 @@ router.post("/despesas", async (req, res) => {
   const { erro, dados } = validarDespesa(req.body);
   if (erro) return res.status(400).json({ erro });
   try {
+    if (dados.cadastroId) {
+      const c = await pool.query("SELECT 1 FROM cadastros WHERE id = $1 AND usuario_id = $2", [dados.cadastroId, req.usuarioId]);
+      if (c.rows.length === 0) return res.status(400).json({ erro: "Item do cadastro não encontrado." });
+    }
     const { rows } = await pool.query(
-      `INSERT INTO despesas (usuario_id, descricao, categoria, valor, data_despesa, forma_pagamento, observacao)
-       VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING *`,
-      [req.usuarioId, dados.descricao, dados.categoria, dados.valor, dados.data, dados.forma, dados.observacao]
+      `INSERT INTO despesas (usuario_id, descricao, categoria, valor, data_despesa, forma_pagamento, observacao, cadastro_id)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING *`,
+      [req.usuarioId, dados.descricao, dados.categoria, dados.valor, dados.data, dados.forma, dados.observacao, dados.cadastroId]
     );
     return res.status(201).json(rows[0]);
   } catch (err) {
@@ -68,9 +73,11 @@ router.get("/despesas", async (req, res) => {
 
   try {
     const { rows } = await pool.query(
-      `SELECT id, descricao, categoria, valor, to_char(data_despesa, 'YYYY-MM-DD') AS data_despesa, forma_pagamento, observacao
-       FROM despesas WHERE ${condicoes.join(" AND ")}
-       ORDER BY data_despesa DESC, id DESC`,
+      `SELECT d.id, d.descricao, d.categoria, d.valor, to_char(d.data_despesa, 'YYYY-MM-DD') AS data_despesa, d.forma_pagamento, d.observacao,
+              d.cadastro_id, c.nome AS cadastro_nome, c.tipo AS cadastro_tipo
+       FROM despesas d LEFT JOIN cadastros c ON c.id = d.cadastro_id
+       WHERE ${condicoes.join(" AND ").replace(/(^|AND )(usuario_id|data_despesa|categoria)/g, "$1d.$2")}
+       ORDER BY d.data_despesa DESC, d.id DESC`,
       params
     );
     return res.json(rows.map((r) => ({ ...r, valor: Number(r.valor) })));
@@ -87,9 +94,9 @@ router.put("/despesas/:id", async (req, res) => {
   if (erro) return res.status(400).json({ erro });
   try {
     const { rows } = await pool.query(
-      `UPDATE despesas SET descricao = $1, categoria = $2, valor = $3, data_despesa = $4, forma_pagamento = $5, observacao = $6
-       WHERE id = $7 AND usuario_id = $8 RETURNING *`,
-      [dados.descricao, dados.categoria, dados.valor, dados.data, dados.forma, dados.observacao, id, req.usuarioId]
+      `UPDATE despesas SET descricao = $1, categoria = $2, valor = $3, data_despesa = $4, forma_pagamento = $5, observacao = $6, cadastro_id = $7
+       WHERE id = $8 AND usuario_id = $9 RETURNING *`,
+      [dados.descricao, dados.categoria, dados.valor, dados.data, dados.forma, dados.observacao, dados.cadastroId, id, req.usuarioId]
     );
     if (rows.length === 0) return res.status(404).json({ erro: "Gasto não encontrado." });
     return res.json(rows[0]);

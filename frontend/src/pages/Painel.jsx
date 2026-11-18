@@ -20,6 +20,7 @@ export default function Painel() {
   const [copiado, setCopiado] = useState(false);
   const [resumo, setResumo] = useState(null);
   const [balanco, setBalanco] = useState(null);
+  const [periodoGrafico, setPeriodoGrafico] = useState("mes"); // o painel abre nas vendas do mês
 
   useEffect(() => {
     obterMeuId()
@@ -67,35 +68,39 @@ export default function Painel() {
 
       <AlertaEstoque />
 
-      <GraficoVendas />
+      <GraficoVendas periodo={periodoGrafico} aoMudarPeriodo={setPeriodoGrafico} />
 
       {resumo === null && <Carregando texto="Carregando o resumo…" />}
 
       {resumo && (
-        <div className="indicadores">
-          <div className="indicador destaque">
-            <span className="indicador-icone"><Icone nome="dinheiro" tamanho={26} /></span>
-            <div><strong>{moeda(resumo.vendidoHoje)}</strong><span className="rotulo">Vendido hoje</span></div>
-          </div>
-          <div className="indicador">
-            <span className="indicador-icone"><Icone nome="vendas" tamanho={26} /></span>
-            <div><strong>{moeda(resumo.vendidoNoMes)}</strong><span className="rotulo">Vendido neste mês</span></div>
-          </div>
+        <div className="indicadores compacto">
+          {periodoGrafico !== "dia" && (
+            <div className="indicador destaque">
+              <span className="indicador-icone"><Icone nome="dinheiro" tamanho={22} /></span>
+              <div><strong>{moeda(resumo.vendidoHoje)}</strong><span className="rotulo">Vendido hoje</span></div>
+            </div>
+          )}
+          {periodoGrafico !== "mes" && (
+            <div className="indicador">
+              <span className="indicador-icone"><Icone nome="vendas" tamanho={22} /></span>
+              <div><strong>{moeda(resumo.vendidoNoMes)}</strong><span className="rotulo">Vendido neste mês</span></div>
+            </div>
+          )}
           <div className="indicador alerta">
-            <span className="indicador-icone"><Icone nome="clientes" tamanho={26} /></span>
+            <span className="indicador-icone"><Icone nome="clientes" tamanho={22} /></span>
             <div><strong>{moeda(resumo.aReceber)}</strong><span className="rotulo">A receber dos clientes</span></div>
           </div>
           <div className={resumo.estoqueBaixo > 0 ? "indicador alerta" : "indicador"}>
-            <span className="indicador-icone"><Icone nome="estoque" tamanho={26} /></span>
+            <span className="indicador-icone"><Icone nome="estoque" tamanho={22} /></span>
             <div><strong>{resumo.estoqueBaixo}</strong><span className="rotulo">{resumo.estoqueBaixo === 1 ? "Material acabando" : "Materiais acabando"}</span></div>
           </div>
         </div>
       )}
 
       {balanco && (
-        <div className="card">
+        <div className="card card-compacto">
           <div className="card-cabecalho">
-            <h2>Dinheiro deste mês</h2>
+            <h2>Faturamento do mês</h2>
             <Link to="/financeiro" className="btn btn-pequeno">Ver tudo</Link>
           </div>
           <div className="duelo">

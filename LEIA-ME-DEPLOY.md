@@ -37,25 +37,19 @@ Passo a passo no computador novo:
 
 **Sobre o banco de dados**, há duas opções:
 
-- **Todos usam o mesmo banco (Render do projeto):** quem criou o banco passa a **External Database URL** por mensagem privada.
+- **Todos usam o mesmo banco (Neon do projeto):** quem criou o banco passa a `DATABASE_URL` por mensagem privada.
   Ela contém a senha: nunca vai no repositório, no zip nem em grupo aberto. Todos veem os mesmos dados.
-- **Cada um cria o próprio banco:** criar um banco PostgreSQL gratuito (seção 3.1), copiar a **External Database URL** para a
-  `DATABASE_URL` do `backend/.env` e subir o back-end. As tabelas são criadas sozinhas na inicialização.
+- **Cada um cria o próprio banco:** criar um projeto gratuito em https://neon.tech, copiar a connection string e,
+  no **SQL Editor** do Neon, colar e executar o conteúdo de `backend/migrations/001_init.sql`.
+  (O comando `npm run migrate` exige o programa `psql` instalado, que a maioria das máquinas não tem.)
 
 ## 1.2 Qual banco o sistema usa e como trocar
 
-O sistema usa **PostgreSQL** (decisão registrada no ADR-0001), hoje hospedado no Render (ADR-0003). O endereço do banco não está
+O sistema usa **PostgreSQL** (decisão registrada no ADR-0001), hoje hospedado no Neon. O endereço do banco não está
 escrito no código: vem da variável `DATABASE_URL` do arquivo `.env` (e do painel do Render, em produção).
 
-- **O banco gratuito do Render expira em 04/12/2026.** Antes dessa data, faça o backup e restaure em um banco novo
-  (exige `pg_dump` e `pg_restore` instalados; rode antes de apontar a API para o banco novo):
-  ```bash
-  pg_dump "URL_DO_BANCO_ANTIGO" -Fc --no-owner -f sgcc.dump
-  pg_restore --no-owner -d "URL_DO_BANCO_NOVO" sgcc.dump
-  ```
-  Depois troque a `DATABASE_URL` no painel do Render. Não coloque o arquivo `sgcc.dump` no repositório: ele tem os dados dos clientes.
-- **Trocar o servidor, mantendo PostgreSQL** (Render, Supabase, Railway, PostgreSQL instalado na máquina):
-  é só trocar a `DATABASE_URL`; em um banco vazio, a API cria as tabelas ao iniciar. Qualquer integrante consegue fazer isso.
+- **Trocar o servidor, mantendo PostgreSQL** (Neon, Supabase, Render, Railway, PostgreSQL instalado na máquina):
+  é só trocar a `DATABASE_URL` e executar o `001_init.sql` no banco novo. Qualquer integrante consegue fazer isso.
   Para PostgreSQL local, use `localhost` na URL (ex.: `postgresql://usuario:senha@localhost:5432/sgcc`), porque o código
   desliga o SSL apenas nesse caso.
 - **Trocar o tipo de banco** (MySQL, MongoDB, SQLite): não é só configuração. As consultas SQL de todas as rotas usam
@@ -99,19 +93,11 @@ Roteiro rápido (5 minutos):
 
 ## 3. Publicar (deixar o site funcionando na internet)
 
-Banco, back-end e front-end ficam no Render, em plano gratuito (decisão no ADR-0003).
+O banco (Neon) **já está pronto** e já tem as tabelas. Só falta publicar o back-end e o front-end.
 
-### 3.1 Banco no Render
+### 3.1 Back-end no Render
 
-1. Em https://render.com, entre com o GitHub e clique em **New + → Postgres**.
-2. Escolha o plano **Free** e crie o banco.
-3. Copie a **External Database URL**. Ela é a `DATABASE_URL` do passo 3.2 e contém a senha: passe só por mensagem privada.
-
-As tabelas são criadas pela API quando ela inicia; não é preciso rodar nenhum SQL.
-
-### 3.2 Back-end no Render
-
-1. No Render, clique em **New + → Web Service**.
+1. Em https://render.com, entre com o GitHub e clique em **New + → Web Service**.
 2. Escolha o repositório do SGCC (a branch que contém este código — pode ser a `main`, depois do merge).
 3. Preencha:
    - **Root Directory:** `backend`
@@ -120,41 +106,39 @@ As tabelas são criadas pela API quando ela inicia; não é preciso rodar nenhum
    - **Start Command:** `npm start`
    - **Instance Type:** Free
 4. Em **Environment Variables**, adicione:
-   - `DATABASE_URL` → a URL do banco copiada no passo 3.1
+   - `DATABASE_URL` → a mesma do seu `.env` local (Neon)
    - `JWT_SECRET` → uma frase longa e secreta (pode ser a do seu `.env`)
-   - `CORS_ORIGIN` → por enquanto `http://localhost:5173` (você troca no passo 3.4)
+   - `CORS_ORIGIN` → por enquanto `http://localhost:5173` (você troca no passo 3.3)
 5. **Create Web Service** e aguarde o deploy. Copie a URL gerada (algo como `https://sgcc-backend.onrender.com`).
 6. Abra `SUA-URL/health` no navegador: deve responder `{"status":"ok",...}`.
 
-### 3.3 Front-end no Render
+### 3.2 Front-end na Vercel
 
-1. No Render, clique em **New + → Static Site** e escolha o repositório.
+1. Em https://vercel.com, entre com o GitHub → **Add New → Project** → escolha o repositório.
 2. Configure:
    - **Root Directory:** `frontend`
-   - **Build Command:** `npm install && npm run build`
-   - **Publish Directory:** `dist`
+   - **Framework Preset:** Vite (detecta sozinho)
 3. Em **Environment Variables**, adicione:
-   - `VITE_API_URL` → a URL do back-end do passo 3.2, **sem barra no final** (ex.: `https://sgcc-backend.onrender.com`)
-4. Crie o site. Copie a URL gerada (ex.: `https://sgcc.onrender.com`).
-5. Em **Redirects/Rewrites**, adicione a regra: **Source** `/*`, **Destination** `/index.html`, **Action** `Rewrite`.
+   - `VITE_API_URL` → a URL do back-end do passo 3.1, **sem barra no final** (ex.: `https://sgcc-backend.onrender.com`)
+4. **Deploy**. Copie a URL do site (ex.: `https://sgcc.vercel.app`).
 
-> A regra do passo 5 faz o link do catálogo funcionar quando aberto direto ou atualizado. Sem ela, o site responde 404
-> em `/catalogo/1`. O arquivo `frontend/vercel.json` só valia na Vercel e o Render não o lê.
+> O arquivo `frontend/vercel.json` (já incluído) faz o link do catálogo funcionar quando aberto direto ou atualizado.
+> Sem ele, a Vercel responde 404 em `/catalogo/1`.
 
-### 3.4 Liberar o front-end no back-end (CORS)
+### 3.3 Liberar o front-end no back-end (CORS)
 
 1. No Render, abra o serviço do back-end → **Environment**.
-2. Troque `CORS_ORIGIN` pela URL **exata** do site, sem barra no final (ex.: `https://sgcc.onrender.com`).
-   Para aceitar também o ambiente local, separe por vírgula: `https://sgcc.onrender.com,http://localhost:5173`.
+2. Troque `CORS_ORIGIN` pela URL **exata** do site na Vercel, sem barra no final (ex.: `https://sgcc.vercel.app`).
+   Para aceitar também o ambiente local, separe por vírgula: `https://sgcc.vercel.app,http://localhost:5173`.
 3. Salve (o Render reinicia sozinho).
 
-### 3.5 Teste em produção
+### 3.4 Teste em produção
 
-Repita o roteiro da seção 2, agora pela URL do site. Se tudo passar, o sistema está entregue.
+Repita o roteiro da seção 2, agora pela URL da Vercel. Se tudo passar, o sistema está entregue.
 
 ## 4. Antes de apresentar ao professor
 
-- **O Render grátis "dorme"** após cerca de 15 minutos sem uso: a primeira chamada pode levar cerca de 1 minuto.
+- **O Render grátis "dorme"** após alguns minutos sem uso: a primeira chamada pode levar de 30 a 60 segundos.
   Poucos minutos antes da apresentação, abra `SUA-URL-DO-RENDER/health` e faça um login para "acordar" o servidor.
 - Deixe pelo menos 3 produtos, 2 clientes e algumas vendas (à vista e fiada) cadastrados, para a demonstração.
 - Tenha o link do catálogo à mão (Painel → Copiar link).
@@ -163,11 +147,10 @@ Repita o roteiro da seção 2, agora pela URL do site. Se tudo passar, o sistema
 
 | Sintoma | Causa provável | Solução |
 |---|---|---|
-| "Não foi possível conectar ao servidor" | `VITE_API_URL` errada, ou back-end dormindo | Conferir a variável no Static Site (e refazer o deploy); abrir `/health` do back-end |
-| Erro de CORS no console / telas vazias | `CORS_ORIGIN` diferente da URL real do site | Ajustar no back-end do Render (sem barra no final) |
-| Mudei `VITE_API_URL` e nada mudou | Variáveis do Vite só entram no build | No Static Site: **Manual Deploy → Deploy latest commit** |
-| 404 ao abrir `/catalogo/1` direto | Falta a regra de rewrite | Conferir o passo 5 da seção 3.3 |
-| API não inicia e o log pede para verificar a `DATABASE_URL` | URL errada ou banco gratuito expirado (04/12/2026) | Conferir a URL; se expirou, criar um banco novo (seção 1.2) |
+| "Não foi possível conectar ao servidor" | `VITE_API_URL` errada, ou back-end dormindo | Conferir a variável na Vercel (e refazer o deploy); abrir `/health` do Render |
+| Erro de CORS no console / telas vazias | `CORS_ORIGIN` diferente da URL real da Vercel | Ajustar no Render (sem barra no final) |
+| Mudei `VITE_API_URL` e nada mudou | Variáveis do Vite só entram no build | Na Vercel: Deployments → Redeploy |
+| 404 ao abrir `/catalogo/1` direto | Falta o `vercel.json` | Confirmar que `frontend/vercel.json` está no repositório |
 | Render falha ao iniciar com "Variável de ambiente obrigatória não definida" | Falta `DATABASE_URL` ou `JWT_SECRET` | Adicionar no painel do Render |
 | WhatsApp abre sem número | Comerciante sem telefone cadastrado | Ver nota da seção 2 |
 
@@ -197,9 +180,3 @@ Como aplicar:
 ### Ajuste de catálogo da empresa
 - A unidade "saco" foi removida e o cimento não faz mais parte dos exemplos: a Terras e Britas não vende esses itens. Itens antigos em "saco" passam sozinhos para "un" na próxima inicialização.
 - Caminhão pipa pode ser cadastrado como **Serviço** ou **Locação de máquina**, cobrado por viagem, hora ou diária (a escolha da unidade é do cadastro).
-
-### Propostas, financeiro e hospedagem no Render
-
-O que mudou: telas **Propostas** e **Financeiro** (gastos e balanço), venda com pagamento combinado (entrada e parcelas), material retirado de obra (não desconta estoque) e arquivamento de clientes. A hospedagem passou inteira para o Render. As decisões estão no `docs/decisoes/ADR-0003-banco-render-e-evolucao-do-modelo-de-dados.md`.
-
-As novas tabelas e colunas são criadas sozinhas na inicialização da API (o script equivalente é `backend/migrations/004_financeiro_propostas.sql`).

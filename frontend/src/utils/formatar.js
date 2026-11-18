@@ -54,6 +54,7 @@ export const UNIDADES = [
   { valor: "viagem", nome: "Viagem de caminhão", simbolo: "viagem", plural: "viagens", inteira: true },
   { valor: "hora", nome: "Hora de máquina", simbolo: "h", plural: "h", inteira: false },
   { valor: "diaria", nome: "Diária", simbolo: "diária", plural: "diárias", inteira: true },
+  { valor: "mes", nome: "Mês", simbolo: "mês", plural: "meses", inteira: false },
   { valor: "servico", nome: "Serviço fechado", simbolo: "serviço", plural: "serviços", inteira: true }
 ];
 
@@ -198,3 +199,21 @@ export const STATUS_PROPOSTA = {
 export function statusProposta(status) {
   return STATUS_PROPOSTA[status] || STATUS_PROPOSTA.rascunho;
 }
+
+// Cadastros de apoio para anotar gastos
+export const TIPOS_CADASTRO = [
+  { valor: "equipamento", singular: "equipamento", plural: "Equipamentos", artigo: "do equipamento", icone: "caminhao", exemplo: "Ex.: Caminhão pipa, Retroescavadeira" },
+  { valor: "funcionario", singular: "funcionário", plural: "Funcionários", artigo: "do funcionário", icone: "clientes", exemplo: "Ex.: João, motorista" },
+  { valor: "material", singular: "material", plural: "Materiais", artigo: "do material", icone: "estoque", exemplo: "Ex.: Diesel, Óleo, Pneu" }
+];
+
+// Qual lista de cadastro combina com cada tipo de gasto (para mostrar as opções certas)
+export const CADASTRO_POR_CATEGORIA = {
+  combustivel: ["equipamento"],
+  manutencao: ["equipamento"],
+  pecas: ["equipamento"],
+  funcionarios: ["funcionario"],
+  materiais: ["material"],
+  impostos: [],
+  outros: ["equipamento", "funcionario", "material"]
+};

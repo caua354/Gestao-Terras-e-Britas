@@ -592,3 +592,58 @@ a.acao-rapida span { color: #d9d4c7; font-size: 0.95rem; line-height: 1.3; }
   .menu-link { flex-shrink: 0; min-width: 104px; }
   .menu-link span { white-space: nowrap; font-size: 0.92rem; }
 }
+
+/* ---------- Proposta: modelo de documento ---------- */
+.proposta-doc-contato strong { color: var(--grafite); font-size: 1rem; display: block; margin-bottom: 2px; }
+.proposta-doc-numero { margin: 0 0 14px; text-align: center; color: var(--texto-suave); }
+.proposta-doc h3 { margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--amarelo); font-size: 1.15rem; }
+.proposta-doc h3 small { font-weight: 400; color: var(--texto-suave); font-size: 0.85rem; }
+.proposta-doc h3:first-of-type { margin-top: 12px; }
+.proposta-titulo-input { display: block; width: 100%; margin: 22px 0 4px; padding: 10px 8px; border: 0; border-bottom: 2px dashed var(--linha); background: transparent; text-align: center; font-family: "Barlow Condensed", sans-serif; font-size: 1.9rem; font-weight: 700; text-transform: uppercase; color: var(--grafite); }
+.proposta-titulo-input::placeholder { font-size: 1.2rem; color: #a49c8a; font-weight: 500; }
+.proposta-titulo-input:focus { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+.proposta-campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 22px; margin-top: 8px; }
+.proposta-campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.proposta-campo > span { font-weight: 700; font-size: 0.95rem; }
+.proposta-edicao textarea.input { width: 100%; resize: vertical; }
+.proposta-tabela-edicao { min-width: 760px; }
+.proposta-tabela-edicao td { vertical-align: middle; padding: 6px; }
+.proposta-tabela-edicao .input { min-height: 46px; }
+.proposta-tabela-edicao tfoot th { font-size: 1.15rem; }
+.proposta-tabela-edicao .linha-erro .input { border-color: var(--vermelho); }
+.so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.proposta-assinaturas { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 56px; }
+.proposta-assinatura { display: flex; flex-direction: column; gap: 2px; font-size: 0.95rem; }
+.proposta-assinatura-linha { border-top: 2px solid #000; margin-bottom: 6px; }
+.proposta-doc-numero + .proposta-doc-dados { margin-top: 0; }
+@media (max-width: 760px) { .proposta-assinaturas { grid-template-columns: 1fr; gap: 28px; } }
+@media print { .proposta-assinaturas { break-inside: avoid; } .proposta-doc h3 { break-after: avoid; } }
+
+/* ---------- Painel compacto: mostra gráfico + faturamento sem precisar rolar muito ---------- */
+.indicadores.compacto, .indicadores.compacto:has(> :nth-child(4)) { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.indicadores.compacto .indicador { padding: 10px 14px; gap: 10px; border-left-width: 6px; }
+.indicadores.compacto .indicador-icone { width: 38px; height: 38px; }
+.indicadores.compacto .indicador strong { font-size: 1.55rem; }
+.indicadores.compacto .indicador span.rotulo { font-size: 0.88rem; }
+.card-compacto { padding-top: 14px; padding-bottom: 16px; }
+.card-compacto .duelo { gap: 8px; }
+.card-compacto .duelo-trilho { height: 18px; }
+.card-compacto .duelo-linha strong { font-size: 1.35rem; }
+.card-compacto .duelo-saldo { padding: 8px; font-size: 1rem; }
+.card-compacto .duelo-saldo strong { font-size: 1.5rem; }
+.input-erro { border-color: var(--vermelho); }
+.escolha-cadastro { margin: 0 0 18px; }
+.escolha-cadastro small { font-weight: 400; color: var(--texto-suave); }
+.obs-gasto { display: block; color: var(--texto-suave); font-size: 0.85rem; margin-top: 2px; }
+.grafico-destaque .grafico { max-height: 270px; }
+.proposta-doc { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.proposta-tabela-edicao { table-layout: fixed; }
+.proposta-tabela-edicao .input { width: 100%; min-width: 0; box-sizing: border-box; }
+.proposta-tabela-edicao th:nth-child(1) { width: 32%; }
+.proposta-tabela-edicao th:nth-child(2) { width: 13%; }
+.proposta-tabela-edicao th:nth-child(3) { width: 16%; }
+.proposta-tabela-edicao th:nth-child(4) { width: 19%; }
+.proposta-tabela-edicao th:nth-child(5) { width: 15%; }
+.proposta-tabela-edicao th:nth-child(6) { width: 5%; }
+.proposta-titulo-input, .proposta-edicao textarea.input { box-sizing: border-box; max-width: 100%; }
+.tabela-wrap { position: relative; }

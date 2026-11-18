@@ -6,7 +6,7 @@ import { pool } from "./index.js";
 const SQL_INICIAL = readFileSync(fileURLToPath(new URL("../../migrations/001_init.sql", import.meta.url)), "utf8");
 
 // Passos simples e seguros para rodar várias vezes (IF NOT EXISTS).
-// Equivalem a migrations/002 a 004; ficam aqui para o banco se atualizar sozinho quando a API inicia.
+// Equivalem a migrations/002 e 003; ficam aqui para o banco se atualizar sozinho quando a API inicia.
 const PASSOS = [
   "ALTER TABLE produtos ADD COLUMN IF NOT EXISTS unidade VARCHAR(10) NOT NULL DEFAULT 'un'",
   "ALTER TABLE produtos ADD COLUMN IF NOT EXISTS tipo VARCHAR(10) NOT NULL DEFAULT 'material'",
@@ -62,7 +62,23 @@ const PASSOS = [
      status VARCHAR(12) NOT NULL DEFAULT 'rascunho',
      criado_em TIMESTAMP DEFAULT now()
    )`,
-  "CREATE INDEX IF NOT EXISTS idx_propostas_usuario ON propostas(usuario_id, criado_em)"
+  "CREATE INDEX IF NOT EXISTS idx_propostas_usuario ON propostas(usuario_id, criado_em)",
+  // Proposta no formato de documento (modelo de locação/serviço, com assinaturas)
+  "ALTER TABLE propostas ADD COLUMN IF NOT EXISTS cliente_documento VARCHAR(18)",
+  "ALTER TABLE propostas ADD COLUMN IF NOT EXISTS local_obra VARCHAR(200)",
+  "ALTER TABLE propostas ADD COLUMN IF NOT EXISTS objeto TEXT",
+  "ALTER TABLE propostas ADD COLUMN IF NOT EXISTS condicoes_gerais TEXT",
+  // Cadastros de apoio (equipamentos, funcionários e materiais) para escolher ao anotar gastos
+  `CREATE TABLE IF NOT EXISTS cadastros (
+     id SERIAL PRIMARY KEY,
+     usuario_id INTEGER NOT NULL REFERENCES usuarios(id),
+     tipo VARCHAR(15) NOT NULL,
+     nome VARCHAR(100) NOT NULL,
+     observacao TEXT,
+     criado_em TIMESTAMP DEFAULT now()
+   )`,
+  "CREATE UNIQUE INDEX IF NOT EXISTS ux_cadastros_nome ON cadastros(usuario_id, tipo, lower(nome))",
+  "ALTER TABLE despesas ADD COLUMN IF NOT EXISTS cadastro_id INTEGER REFERENCES cadastros(id) ON DELETE SET NULL"
 ];
 
 // Colunas que eram INTEGER e precisam aceitar casas decimais (ex.: 6,5 m³)

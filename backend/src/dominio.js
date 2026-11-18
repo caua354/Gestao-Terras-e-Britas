@@ -5,7 +5,7 @@ export const EMPRESA_NOME = "Terras e Britas";
 export const TIPOS_ITEM = ["material", "servico", "locacao"];
 
 // Unidades de medida aceitas. "viagem" equivale à "carga" de caminhão do Artefato 2.
-export const UNIDADES = ["un", "m3", "t", "viagem", "hora", "diaria", "servico"];
+export const UNIDADES = ["un", "m3", "t", "viagem", "hora", "diaria", "mes", "servico"];
 
 // Unidades que só aceitam quantidades inteiras (não existe "meia viagem")
 export const UNIDADES_INTEIRAS = ["un", "viagem", "diaria", "servico"];
@@ -21,6 +21,7 @@ export const UNIDADE_PADRAO = { material: "un", servico: "servico", locacao: "ho
 export const arredondar = (n) => Math.round(Number(n) * 100) / 100;
 
 // Categorias de gasto (despesas) da empresa
+export const TIPOS_CADASTRO = ["equipamento", "funcionario", "material"];
 export const CATEGORIAS_DESPESA = ["combustivel", "manutencao", "funcionarios", "pecas", "materiais", "impostos", "outros"];
 
 // Situação de uma proposta (orçamento) enviada ao cliente

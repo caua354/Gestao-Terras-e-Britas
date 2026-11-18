@@ -11,6 +11,7 @@ import relatoriosRoutes from "./routes/relatorios.js";
 import despesasRoutes from "./routes/despesas.js";
 import financeiroRoutes from "./routes/financeiro.js";
 import propostasRoutes from "./routes/propostas.js";
+import cadastrosRoutes from "./routes/cadastros.js";
 import { autenticar } from "./middleware/autenticar.js";
 import { migrar } from "./db/migrar.js";
 
@@ -66,6 +67,7 @@ app.use("/", relatoriosRoutes);
 app.use("/", despesasRoutes);
 app.use("/", financeiroRoutes);
 app.use("/", propostasRoutes);
+app.use("/", cadastrosRoutes);
 
 // Usado pelo front-end para descobrir o ID do comerciante logado (link do catálogo)
 app.get("/me", autenticar, (req, res) => {
@@ -86,8 +88,8 @@ app.use((err, req, res, next) => {
 const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 // Prepara o banco antes de aceitar requisições: aplica as colunas novas
-// (equivale a migrations/001 a 004 e é seguro rodar várias vezes).
-// Tenta algumas vezes porque bancos gratuitos podem demorar a responder.
+// (equivale a migrations/002 e 003 e é seguro rodar várias vezes).
+// Tenta algumas vezes porque bancos gratuitos (Neon) podem demorar a "acordar".
 async function prepararBanco() {
   const TENTATIVAS = 5;
   for (let tentativa = 1; tentativa <= TENTATIVAS; tentativa++) {
@@ -102,7 +104,7 @@ async function prepararBanco() {
         err.errors || ""
       );
       if (tentativa === TENTATIVAS) {
-        console.error("Verifique a DATABASE_URL e se o banco está ativo (o banco gratuito do Render expira; veja LEIA-ME-DEPLOY.md).");
+        console.error("Verifique a DATABASE_URL no .env e se o banco no Neon está ativo.");
         process.exit(1);
       }
       await esperar(3000);
