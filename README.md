@@ -40,6 +40,8 @@ O SGCC é uma aplicação web enxuta dividida em duas frentes integradas: um **p
 |---|---|
 | Site (usuário interno e catálogo público) | https://sgcc-frontend.onrender.com |
 | API (back-end) | https://sgcc-backend-cv3w.onrender.com |
+| Login (Admin) | cauamedeiros0311@gmail.com |
+| Senha | Caua0505 |
 
 **Como acessar:** abra o site, clique em "Cadastrar" para criar uma conta e entre. O catálogo público de cada empresa fica no link mostrado no Painel (formato `/catalogo/<id>`).
 
