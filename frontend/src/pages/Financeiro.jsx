@@ -9,6 +9,7 @@ import EstadoVazio from "../components/EstadoVazio";
 import Confirmar from "../components/Confirmar";
 import GraficoBalanco from "../components/GraficoBalanco";
 import Icone from "../components/Icone";
+import BotaoBackup from "../components/BotaoBackup";
 import { obterBalanco } from "../services/financeiro";
 import { listarCadastros } from "../services/cadastros";
 import { listarDespesas, criarDespesa, excluirDespesa } from "../services/despesas";
@@ -65,6 +66,7 @@ export default function Financeiro() {
   useEffect(() => { carregarGastos(); }, [carregarGastos]);
   useEffect(() => { listarCadastros().then(setCadastros).catch(() => {}); }, []);
 
+  const tipoAtalho = TIPOS_CADASTRO.find((t) => t.valor === (CADASTRO_POR_CATEGORIA[categoria] || [])[0]) || TIPOS_CADASTRO[0];
   const opcoes = cadastros.filter((c) => (CADASTRO_POR_CATEGORIA[categoria] || []).includes(c.tipo));
 
   function escolherCategoria(v) {
@@ -114,7 +116,9 @@ export default function Financeiro() {
 
   return (
     <Layout>
-      <CabecalhoPagina icone="financeiro" titulo="Faturamento" subtitulo="Quanto entrou, quanto saiu e o que sobrou." />
+      <CabecalhoPagina icone="financeiro" titulo="Faturamento" subtitulo="Quanto entrou, quanto saiu e o que sobrou.">
+        <BotaoBackup aoSucesso={setSucesso} aoErro={setErro} />
+      </CabecalhoPagina>
 
       <Mensagem tipo="sucesso" onFechar={() => setSucesso("")}>{sucesso}</Mensagem>
       <Mensagem tipo="erro" onFechar={() => setErro("")}>{erro}</Mensagem>
@@ -234,8 +238,11 @@ export default function Financeiro() {
                     ))}
                   </div>
                 ) : (
-                  <p className="dica">Nada cadastrado para este tipo de gasto. <Link to="/cadastros">Cadastrar agora</Link> ou digite abaixo.</p>
+                  <p className="dica">Nada cadastrado para este tipo de gasto em Frota e recursos. Cadastre abaixo ou digite a descrição.</p>
                 )}
+                <Link className="atalho-cadastro" to={`/cadastros?tipo=${tipoAtalho.valor}`}>
+                  + Cadastrar {tipoAtalho.valor === "equipamento" ? "novo equipamento na Frota" : `novo ${tipoAtalho.singular.toLowerCase()} em Frota e recursos`}
+                </Link>
               </div>
             )}
             <div className="form-grid">

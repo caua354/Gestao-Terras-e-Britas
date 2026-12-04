@@ -163,6 +163,13 @@ export function linkWhatsApp(telefone, mensagem) {
   return `https://wa.me/${completo}?text=${encodeURIComponent(mensagem)}`;
 }
 
+// Abre só a conversa com o número, sem mensagem pronta
+export function linkConversaWhatsApp(telefone) {
+  const digitos = String(telefone || "").replace(/\D/g, "");
+  const completo = digitos.startsWith("55") && digitos.length >= 12 ? digitos : `55${digitos}`;
+  return `https://wa.me/${completo}`;
+}
+
 // Copia um texto; se o navegador bloquear a área de transferência, devolve false
 export async function copiarTexto(texto) {
   try {

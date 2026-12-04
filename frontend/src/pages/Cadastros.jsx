@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import Layout from "../components/Layout";
 import CabecalhoPagina from "../components/CabecalhoPagina";
 import Campo from "../components/Campo";
@@ -11,7 +12,9 @@ import { listarCadastros, criarCadastro, atualizarCadastro, excluirCadastro } fr
 import { TIPOS_CADASTRO } from "../utils/formatar";
 
 export default function Cadastros() {
-  const [tipo, setTipo] = useState("equipamento");
+  const [params] = useSearchParams();
+  const tipoInicial = TIPOS_CADASTRO.some((t) => t.valor === params.get("tipo")) ? params.get("tipo") : "equipamento";
+  const [tipo, setTipo] = useState(tipoInicial);
   const [lista, setLista] = useState(null);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
@@ -68,7 +71,14 @@ export default function Cadastros() {
 
   return (
     <Layout>
-      <CabecalhoPagina icone="cadastro" titulo="Cadastros" subtitulo="Cadastre uma vez e escolha na hora de anotar um gasto, sem precisar digitar." />
+      <CabecalhoPagina icone="cadastro" titulo="Frota e recursos" subtitulo="Máquinas, veículos, funcionários e materiais da empresa, para escolher na hora de anotar um gasto." />
+      <p className="microcopy">
+        {tipo === "equipamento"
+          ? "Cadastre aqui as máquinas e veículos da sua empresa para acompanhamento interno e lançamento de custos (manutenção, combustível)."
+          : tipo === "funcionario"
+            ? "Cadastre aqui as pessoas da equipe para lançar custos como salários e diárias."
+            : "Cadastre aqui os materiais usados internamente para lançar custos de compra. O que você vende fica em Catálogo de vendas."}
+      </p>
 
       <Mensagem tipo="sucesso" onFechar={() => setSucesso("")}>{sucesso}</Mensagem>
       <Mensagem tipo="erro" onFechar={() => setErro("")}>{erro}</Mensagem>

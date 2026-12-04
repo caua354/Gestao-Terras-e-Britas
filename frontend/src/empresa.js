@@ -14,6 +14,8 @@ export const empresa = {
   mapa: "https://www.google.com/maps?q=-15.620478,-47.71439",
   // Coloque o arquivo logo.png em frontend/public/. Se não existir, o site mostra o nome em texto.
   logo: "/logo.png",
+  // Só o símbolo (engrenagem T&B), usado no menu e no login. A logo completa (com o nome) vai nas propostas.
+  simbolo: "/simbolo.png",
   servicos: [
     { titulo: "Terraplanagem", texto: "Nivelamento, aterro e preparo de terreno para obras e loteamentos." },
     { titulo: "Escavações", texto: "Valas, fundações, cortes e remoção de terra com máquinas próprias." },

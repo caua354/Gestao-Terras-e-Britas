@@ -5,13 +5,13 @@ import Mensagem from "../components/Mensagem";
 import Carregando from "../components/Carregando";
 import EstadoVazio from "../components/EstadoVazio";
 import Confirmar from "../components/Confirmar";
-import Marca from "../components/Marca";
 import Icone from "../components/Icone";
 import { empresa } from "../empresa";
 import { listarPropostas, criarProposta, atualizarProposta, mudarStatusProposta, excluirProposta } from "../services/propostas";
 import { listarClientes } from "../services/clientes";
 import { listarProdutos } from "../services/produtos";
-import { moeda, data, dataSimples, hojeISO, somarDias, mascaraTelefone, mascaraCpfCnpj, linkWhatsApp, statusProposta, STATUS_PROPOSTA, UNIDADES, quantidadeComUnidade } from "../utils/formatar";
+import { moeda, data, dataSimples, hojeISO, somarDias, mascaraTelefone, mascaraCpfCnpj, linkConversaWhatsApp, statusProposta, STATUS_PROPOSTA, UNIDADES, quantidadeComUnidade } from "../utils/formatar";
+import { baixarPdfProposta, compartilharPdfProposta } from "../utils/propostaPdf";
 
 const num = (v) => Number(String(v).replace(",", "."));
 const ITEM_VAZIO = { produto_id: "", descricao: "", quantidade: "", unidade: "un", preco: "" };
@@ -19,26 +19,10 @@ const itemEmBranco = (i) => !i.descricao.trim() && !i.quantidade && !i.preco;
 const subtotal = (i) => Math.round((num(i.quantidade) || 0) * (num(i.preco) || 0) * 100) / 100;
 const numeroProposta = (p) => `${String(p.id).padStart(3, "0")}/${new Date(p.criado_em).getFullYear()}`;
 
-function textoWhatsApp(p) {
-  const linhas = p.itens.map((i) => `• ${i.descricao}: ${quantidadeComUnidade(i.quantidade, i.unidade)} × ${moeda(i.preco_unitario)} = ${moeda(i.quantidade * i.preco_unitario)}`);
-  return [
-    `Olá, ${p.cliente_nome}! Segue a proposta nº ${numeroProposta(p)} da ${empresa.razaoSocial}:`,
-    p.titulo ? `\n*${p.titulo}*` : "",
-    p.local_obra ? `Local da obra: ${p.local_obra}` : "",
-    "",
-    ...linhas,
-    "",
-    `*Valor total: ${moeda(p.valor_total)}*`,
-    p.condicoes ? `\nPagamento: ${p.condicoes}` : "",
-    p.validade ? `\nProposta válida até ${dataSimples(p.validade)}.` : "",
-    `\nQualquer dúvida, é só chamar. ${empresa.telefone}`
-  ].filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
-}
-
 function Cabecalho() {
   return (
     <header className="proposta-doc-topo">
-      <Marca />
+      <img className="proposta-logo" src={empresa.logo} alt={empresa.nomeCompleto} />
       <div className="proposta-doc-contato">
         <strong>{empresa.razaoSocial}</strong>
         <div>CNPJ: {empresa.cnpj} · Tel.: {empresa.telefone}</div>
@@ -75,6 +59,8 @@ export default function Propostas() {
   const [atual, setAtual] = useState(null);
   const [erro, setErro] = useState("");
   const [sucesso, setSucesso] = useState("");
+  const [conversa, setConversa] = useState("");
+  const [gerando, setGerando] = useState(false);
   const [excluir, setExcluir] = useState(null);
 
   // modelo (formulário em branco)
@@ -169,7 +155,7 @@ export default function Propostas() {
     try {
       const salva = editandoId ? await atualizarProposta(editandoId, corpo) : await criarProposta(corpo);
       await carregar();
-      setSucesso(`Proposta nº ${numeroProposta(salva)} salva. Toque em “Abrir” para imprimir ou em “Enviar” para mandar pelo WhatsApp.`);
+      setSucesso(`Proposta nº ${numeroProposta(salva)} salva. Toque em “Abrir” para ver ou em “Compartilhar” para mandar o PDF.`);
       setModo("lista"); window.scrollTo({ top: 0 });
     } catch (err) { setErro(err.message); }
     finally { setSalvando(false); }
@@ -184,10 +170,25 @@ export default function Propostas() {
     } catch (err) { setErro(err.message); return null; }
   }
 
-  async function enviarWhatsApp(p) {
-    if (!p.cliente_telefone) { setErro("Esta proposta não tem o WhatsApp do cliente. Toque em “Editar” e preencha."); return; }
-    window.open(linkWhatsApp(p.cliente_telefone, textoWhatsApp(p)), "_blank", "noopener");
-    if (p.status === "rascunho") await marcar(p, "enviada");
+  async function compartilhar(p) {
+    setErro(""); setSucesso(""); setConversa("");
+    setGerando(true);
+    try {
+      const r = await compartilharPdfProposta(p);
+      if (r === "baixado") {
+        setSucesso("O PDF foi baixado no seu aparelho. Anexe o arquivo na conversa do WhatsApp (clipe → Documento).");
+        if (p.cliente_telefone) setConversa(linkConversaWhatsApp(p.cliente_telefone));
+      }
+    } catch (err) { setErro("Não foi possível gerar o PDF. Tente de novo."); }
+    finally { setGerando(false); }
+  }
+
+  async function baixar(p) {
+    setErro(""); setSucesso(""); setConversa("");
+    setGerando(true);
+    try { await baixarPdfProposta(p); }
+    catch (err) { setErro("Não foi possível gerar o PDF. Tente de novo."); }
+    finally { setGerando(false); }
   }
 
   async function confirmarExcluir() {
@@ -206,10 +207,13 @@ export default function Propostas() {
           <CabecalhoPagina icone="proposta" titulo={`Proposta nº ${numeroProposta(p)}`} subtitulo="Confira, envie ao cliente ou imprima para assinar.">
             <button type="button" className="btn" onClick={() => setModo("lista")}><Icone nome="voltar" tamanho={20} /> Voltar</button>
           </CabecalhoPagina>
+          <Mensagem tipo="sucesso" onFechar={() => setSucesso("")}>{sucesso}</Mensagem>
+          {conversa && <p><a className="btn btn-whatsapp" href={conversa} target="_blank" rel="noopener noreferrer"><Icone nome="whatsapp" tamanho={22} /> Abrir conversa com o cliente</a></p>}
           <Mensagem tipo="erro" onFechar={() => setErro("")}>{erro}</Mensagem>
           <div className="card acoes-proposta">
-            <button type="button" className="btn btn-whatsapp" onClick={() => enviarWhatsApp(p)}><Icone nome="whatsapp" tamanho={24} /> Enviar pelo WhatsApp</button>
-            <button type="button" className="btn btn-primario" onClick={() => window.print()}><Icone nome="imprimir" tamanho={22} /> Imprimir ou salvar PDF</button>
+            <button type="button" className="btn btn-whatsapp" disabled={gerando} onClick={() => compartilhar(p)}><Icone nome="whatsapp" tamanho={24} /> {gerando ? "Gerando PDF…" : "Compartilhar PDF"}</button>
+            <button type="button" className="btn btn-primario" disabled={gerando} onClick={() => baixar(p)}><Icone nome="imprimir" tamanho={22} /> Baixar PDF</button>
+            <button type="button" className="btn" onClick={() => window.print()}>Imprimir</button>
             <button type="button" className="btn" onClick={() => editar(p)}><Icone nome="editar" tamanho={20} /> Editar</button>
             <span className={`badge ${s.classe}`}>{s.rotulo}</span>
           </div>
@@ -235,6 +239,7 @@ export default function Propostas() {
           </dl>
           {p.objeto && <><h3>1. Objeto</h3><p className="proposta-doc-texto">{p.objeto}</p></>}
           <h3>{p.objeto ? "2" : "1"}. Equipamentos, serviços e valores</h3>
+          <div className="tabela-wrap">
           <table className="tabela proposta-doc-tabela">
             <thead><tr><th>Descrição</th><th className="num">Quantidade</th><th className="num">Valor unitário</th><th className="num">Valor total</th></tr></thead>
             <tbody>
@@ -244,12 +249,17 @@ export default function Propostas() {
             </tbody>
             <tfoot><tr><th colSpan={3}>VALOR TOTAL</th><th className="num">{moeda(p.valor_total)}</th></tr></tfoot>
           </table>
-          {p.condicoes && <><h3>Condições de pagamento</h3><p className="proposta-doc-texto">{p.condicoes}</p></>}
-          {p.condicoes_gerais && <><h3>Condições gerais</h3><p className="proposta-doc-texto">{p.condicoes_gerais}</p></>}
-          {p.observacao && <><h3>Observações</h3><p className="proposta-doc-texto">{p.observacao}</p></>}
-          <h3>Aceite</h3>
-          <p className="proposta-doc-texto">Estando de acordo com os termos desta proposta, as partes assinam abaixo.</p>
-          <p className="proposta-doc-texto">__________________, ____ de ____________________ de 20____.</p>
+          </div>
+          {(() => {
+            let n = p.objeto ? 3 : 2;
+            return (
+              <>
+                {p.condicoes && <><h3>{n++}. Condições de pagamento</h3><p className="proposta-doc-texto">{p.condicoes}</p></>}
+                {p.condicoes_gerais && <><h3>{n++}. Condições gerais</h3><p className="proposta-doc-texto">{p.condicoes_gerais}</p></>}
+                {p.observacao && <><h3>{n++}. Observações</h3><p className="proposta-doc-texto">{p.observacao}</p></>}
+              </>
+            );
+          })()}
           <Assinaturas nome={p.cliente_nome} documento={p.cliente_documento ? mascaraCpfCnpj(p.cliente_documento) : ""} />
           <footer className="proposta-doc-rodape">{empresa.razaoSocial} · CNPJ {empresa.cnpj} · {empresa.telefone}</footer>
         </article>
@@ -338,8 +348,6 @@ export default function Propostas() {
           <h3>5. Observações <small>(opcional)</small></h3>
           <textarea className="input" rows={2} value={obs} onChange={(e) => setObs(e.target.value)} />
 
-          <h3>Aceite</h3>
-          <p className="proposta-doc-texto">Estando de acordo com os termos desta proposta, as partes assinam abaixo. A data e as assinaturas ficam no documento impresso.</p>
           <Assinaturas nome={nome.trim()} documento={documento} />
 
           <div className="acoes nao-imprimir" style={{ marginTop: 24 }}>
@@ -386,7 +394,7 @@ export default function Propostas() {
                 {p.validade && <div className={vencida ? "dica texto-vermelho" : "dica"}>{vencida ? "Venceu em " : "Válida até "}{dataSimples(p.validade)}</div>}
                 <div className="acoes">
                   <button type="button" className="btn btn-pequeno btn-primario" onClick={() => { setAtual(p); setModo("ver"); window.scrollTo({ top: 0 }); }}><Icone nome="olho" tamanho={18} /> Abrir</button>
-                  <button type="button" className="btn btn-pequeno btn-whatsapp" onClick={() => enviarWhatsApp(p)}><Icone nome="whatsapp" tamanho={20} /> Enviar</button>
+                  <button type="button" className="btn btn-pequeno btn-whatsapp" disabled={gerando} onClick={() => compartilhar(p)}><Icone nome="whatsapp" tamanho={20} /> Compartilhar</button>
                   <button type="button" className="btn btn-pequeno" onClick={() => editar(p)}><Icone nome="editar" tamanho={18} /> Editar</button>
                   <button type="button" className="btn btn-pequeno btn-perigo" onClick={() => setExcluir(p)}><Icone nome="lixeira" tamanho={18} /> Apagar</button>
                 </div>

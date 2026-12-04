@@ -175,8 +175,25 @@ O que mudou: menu lateral com ícones, fonte maior, tela **Estoque** (pilhas ani
 Como aplicar:
 1. Extraia o zip por cima da pasta do projeto (não apague os arquivos `.env`).
 2. Reinicie o back-end e o front-end. As novas colunas do banco são criadas sozinhas na inicialização (migração idempotente em `backend/src/db/migrar.js`); os scripts equivalentes estão em `backend/migrations/002_*.sql` e `003_*.sql`.
-3. Cadastre os itens em **Materiais e serviços** (escolha o tipo e a unidade) e teste Estoque e Relatórios.
+3. Cadastre os itens em **Catálogo de vendas** (escolha o tipo e a unidade) e teste Estoque e Relatórios.
 
 ### Ajuste de catálogo da empresa
 - A unidade "saco" foi removida e o cimento não faz mais parte dos exemplos: a Terras e Britas não vende esses itens. Itens antigos em "saco" passam sozinhos para "un" na próxima inicialização.
 - Caminhão pipa pode ser cadastrado como **Serviço** ou **Locação de máquina**, cobrado por viagem, hora ou diária (a escolha da unidade é do cadastro).
+
+
+## Atualização de 27/11/2026: nova dependência no front-end
+
+A proposta agora gera o PDF no navegador com a biblioteca `pdf-lib`. Depois de baixar esta versão:
+
+1. Na sua máquina, rode `npm install` dentro de `frontend/` (instala o `pdf-lib`).
+2. Se o repositório tiver `frontend/package-lock.json`, faça commit dele junto com o `package.json`.
+3. No Render, o Build Command do site estático precisa instalar as dependências (`npm install && npm run build`). Se já estiver assim, não muda nada.
+
+
+## Atualização de 03/12/2026: backup em planilha e DigitalOcean
+
+- **Backup em planilha:** botão **Baixar planilha (backup)** no Painel e em Faturamento. Gera um `.xlsx` com vendas, itens vendidos, pagamentos, gastos, clientes e itens do catálogo. Não precisa instalar nada novo (`npm install` continua igual).
+- **DigitalOcean:** veja o passo a passo completo em `GUIA-DIGITALOCEAN.md`.
+- **Ajuste no banco (`backend/src/db/index.js`):** a conexão agora ignora o `sslmode` da URL e sempre usa SSL, o que é necessário para o banco da DigitalOcean. Neon e Render continuam funcionando.
+- **Ajuste no servidor (`backend/src/index.js`):** aceita o prefixo `/api`, usado quando site e API ficam no mesmo endereço.

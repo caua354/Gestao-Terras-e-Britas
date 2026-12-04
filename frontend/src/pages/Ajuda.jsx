@@ -38,6 +38,16 @@ const TOPICOS = [
     ]
   },
   {
+    icone: "proposta",
+    titulo: "Como mandar uma proposta para o cliente",
+    passos: [
+      <>Em <Link to="/propostas">Propostas</Link>, clique em “Nova proposta”, preencha o modelo e salve.</>,
+      "Abra a proposta salva e clique em “Compartilhar PDF”.",
+      "No celular, escolha o WhatsApp e o contato: o PDF vai anexado, sem texto pronto. No computador, o PDF é baixado e você anexa na conversa.",
+      "Se o cliente assinar pelo gov.br, use o arquivo PDF baixado. A assinatura no papel continua possível pelo bloco de assinaturas."
+    ]
+  },
+  {
     icone: "estoque",
     titulo: "Como ver quanto material ainda tem",
     passos: [
@@ -51,7 +61,7 @@ const TOPICOS = [
     icone: "itens",
     titulo: "Como cadastrar um material, serviço ou máquina",
     passos: [
-      <>Abra <Link to="/produtos">Materiais e serviços</Link> e clique em “Novo item”.</>,
+      <>Abra <Link to="/produtos">Catálogo de vendas</Link> e clique em “Novo item”.</>,
       "Escolha o tipo: Material (tem estoque), Serviço (terraplanagem, escavação) ou Locação de máquina.",
       "Escreva o nome, escolha como é vendido (m³, viagem, tonelada, hora…) e o preço. Preço zero aparece como “Sob consulta” no catálogo.",
       "Para materiais, informe quanto tem em estoque e o mínimo para o aviso.",

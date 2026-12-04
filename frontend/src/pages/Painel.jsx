@@ -6,6 +6,8 @@ import AlertaEstoque from "../components/AlertaEstoque";
 import GraficoVendas from "../components/GraficoVendas";
 import Icone from "../components/Icone";
 import Carregando from "../components/Carregando";
+import Mensagem from "../components/Mensagem";
+import BotaoBackup from "../components/BotaoBackup";
 import { obterMeuId } from "../services/auth";
 import { listarProdutos } from "../services/produtos";
 import { listarClientes } from "../services/clientes";
@@ -18,6 +20,8 @@ export default function Painel() {
   const nome = localStorage.getItem("sgcc_nome");
   const [linkCatalogo, setLinkCatalogo] = useState("");
   const [copiado, setCopiado] = useState(false);
+  const [avisoBackup, setAvisoBackup] = useState("");
+  const [erroBackup, setErroBackup] = useState("");
   const [resumo, setResumo] = useState(null);
   const [balanco, setBalanco] = useState(null);
   const [periodoGrafico, setPeriodoGrafico] = useState("mes"); // o painel abre nas vendas do mês
@@ -145,6 +149,16 @@ export default function Painel() {
           </div>
         </div>
       )}
+
+      <div className="card card-compacto">
+        <h2>Cópia de segurança</h2>
+        <p>Baixe uma planilha com tudo o que foi vendido e gasto. Guarde o arquivo de vez em quando (por exemplo, uma vez por mês): se o site sair do ar, seus dados continuam com você.</p>
+        <Mensagem tipo="sucesso" onFechar={() => setAvisoBackup("")}>{avisoBackup}</Mensagem>
+        <Mensagem tipo="erro" onFechar={() => setErroBackup("")}>{erroBackup}</Mensagem>
+        <div className="acoes">
+          <BotaoBackup aoSucesso={setAvisoBackup} aoErro={setErroBackup} />
+        </div>
+      </div>
     </Layout>
   );
 }

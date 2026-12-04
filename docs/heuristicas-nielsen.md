@@ -37,3 +37,10 @@ Documento de apoio à avaliação de usabilidade. Cada heurística aparece com o
 - **Reconhecimento em vez de memorização:** gastos podem ser anotados escolhendo equipamento, funcionário ou material já cadastrados, sem digitar; a descrição é preenchida sozinha.
 - **Consistência e padrões:** a proposta é preenchida em um modelo que tem o mesmo formato do documento impresso e assinado (objeto, itens, condições, aceite).
 - **Flexibilidade e eficiência:** observações são opcionais em gastos e cadastros; o painel abre direto nas vendas do mês e não repete números já mostrados no gráfico.
+
+## Atualização — nomes das áreas, textos de apoio e proposta em PDF
+
+- **Correspondência entre o sistema e o mundo real:** “Materiais e serviços” virou **Catálogo de vendas** (o que gera receita) e “Cadastros” virou **Frota e recursos** (máquinas, veículos, funcionários e materiais internos), separando o que se vende do que se gerencia.
+- **Ajuda e documentação no ponto de uso:** textos curtos no topo de Frota e recursos e na locação do Catálogo de vendas explicam para que serve cada tela.
+- **Prevenção de erros e eficiência:** em Faturamento → Anotar gastos, o atalho “+ Cadastrar novo equipamento na Frota” leva direto à tela certa quando a máquina ainda não existe.
+- **Controle e liberdade do usuário:** “Compartilhar PDF” envia o arquivo sem mensagem automática; o usuário escreve o que quiser. O bloco “Aceite” foi removido porque a assinatura (gov.br ou papel) já é feita no bloco de assinaturas.

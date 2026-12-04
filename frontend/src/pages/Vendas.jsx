@@ -95,7 +95,7 @@ export default function Vendas() {
     setErro(""); setSucesso(""); setTentou(true);
     if (!clienteId) { setErro("Escolha o cliente."); return; }
     if (itens.some((i) => erroLinha(i))) { setErro("Confira os itens marcados em vermelho."); return; }
-    if (semPreco) { setErro("Tem item “sob consulta” (preço 0). Ajuste o preço em Materiais e serviços antes de vender."); return; }
+    if (semPreco) { setErro("Tem item “sob consulta” (preço 0). Ajuste o preço em Catálogo de vendas antes de vender."); return; }
     if (modoPag === "combinado") {
       if (!(valorEntrada > 0)) { setErro("Digite quanto o cliente paga agora."); return; }
       if (valorEntrada >= total) { setErro("A entrada precisa ser menor que o total. Para pagar tudo agora, escolha “À vista”."); return; }
@@ -133,7 +133,7 @@ export default function Vendas() {
       {carregando ? <Carregando texto="Carregando…" /> : (clientes.length === 0 || ativos.length === 0) ? (
         <div className="card">
           <EstadoVazio icone="info" titulo="Falta cadastrar algo antes de vender" texto={clientes.length === 0 ? "Cadastre pelo menos um cliente." : "Cadastre pelo menos um material, serviço ou máquina."}>
-            <Link to={clientes.length === 0 ? "/clientes" : "/produtos"} className="btn btn-primario">{clientes.length === 0 ? "Ir para Clientes" : "Ir para Materiais e serviços"}</Link>
+            <Link to={clientes.length === 0 ? "/clientes" : "/produtos"} className="btn btn-primario">{clientes.length === 0 ? "Ir para Clientes" : "Ir para Catálogo de vendas"}</Link>
           </EstadoVazio>
         </div>
       ) : (

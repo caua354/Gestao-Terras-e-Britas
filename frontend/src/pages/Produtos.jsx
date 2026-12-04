@@ -186,7 +186,7 @@ export default function Produtos() {
 
   return (
     <Layout>
-      <CabecalhoPagina icone="itens" titulo="Materiais e serviços" subtitulo="Tudo o que a Terras e Britas vende: materiais, serviços e locação de máquinas.">
+      <CabecalhoPagina icone="itens" titulo="Catálogo de vendas" subtitulo="Só o que gera receita: materiais, serviços e locação de máquinas cobrados dos clientes. Máquinas e equipamentos da empresa ficam em Frota e recursos.">
         {!mostrarForm && (
           <button type="button" className="btn btn-primario" onClick={abrirNovo}>
             <Icone nome="mais" tamanho={22} /> Novo item
@@ -218,6 +218,10 @@ export default function Produtos() {
               </button>
             ))}
           </div>
+
+          {form.tipo === "locacao" && (
+            <p className="microcopy">Cadastre aqui os serviços de locação cobrados do cliente (ex: valor da hora ou diária para venda).</p>
+          )}
 
           <h3>2. Dados do item</h3>
           <div className="form-grid">

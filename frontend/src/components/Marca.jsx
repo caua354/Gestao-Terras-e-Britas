@@ -8,7 +8,7 @@ export default function Marca({ claro = false, grande = false }) {
   const classe = `marca${claro ? " marca-claro" : ""}${grande ? " marca-grande" : ""}`;
   return (
     <span className={classe}>
-      {!semLogo && <img className="marca-simbolo" src={empresa.logo} alt="" onError={() => setSemLogo(true)} />}
+      {!semLogo && <img className="marca-simbolo" src={empresa.simbolo || empresa.logo} alt="" onError={() => setSemLogo(true)} />}
       <span className="marca-nome">
         <span className="marca-linha"><b>Terras</b> e <b>Britas</b></span>
         <span className="marca-sub">Terraplanagem</span>

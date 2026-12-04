@@ -12,6 +12,7 @@ import despesasRoutes from "./routes/despesas.js";
 import financeiroRoutes from "./routes/financeiro.js";
 import propostasRoutes from "./routes/propostas.js";
 import cadastrosRoutes from "./routes/cadastros.js";
+import backupRoutes from "./routes/backup.js";
 import { autenticar } from "./middleware/autenticar.js";
 import { migrar } from "./db/migrar.js";
 
@@ -46,6 +47,15 @@ app.use(
 );
 app.use(express.json());
 
+// Na DigitalOcean o back-end fica em um endereço como https://seu-app.ondigitalocean.app/api.
+// A plataforma normalmente remove o "/api" antes de chegar aqui; se não remover, removemos nós.
+app.use((req, res, next) => {
+  if (req.url === "/api" || req.url.startsWith("/api/") || req.url.startsWith("/api?")) {
+    req.url = req.url.slice(4) || "/";
+  }
+  next();
+});
+
 app.get("/", (req, res) => {
   res.json({ servico: "SGCC API", status: "ok" });
 });
@@ -68,6 +78,7 @@ app.use("/", despesasRoutes);
 app.use("/", financeiroRoutes);
 app.use("/", propostasRoutes);
 app.use("/", cadastrosRoutes);
+app.use("/", backupRoutes);
 
 // Usado pelo front-end para descobrir o ID do comerciante logado (link do catálogo)
 app.get("/me", autenticar, (req, res) => {

@@ -10,9 +10,9 @@ const ITENS_MENU = [
   { to: "/propostas", icone: "proposta", rotulo: "Propostas" },
   { to: "/clientes", icone: "clientes", rotulo: "Clientes" },
   { to: "/financeiro", icone: "financeiro", rotulo: "Faturamento" },
-  { to: "/cadastros", icone: "cadastro", rotulo: "Cadastros" },
+  { to: "/cadastros", icone: "cadastro", rotulo: "Frota e recursos" },
   { to: "/estoque", icone: "estoque", rotulo: "Estoque" },
-  { to: "/produtos", icone: "itens", rotulo: "Materiais e serviços" },
+  { to: "/produtos", icone: "itens", rotulo: "Catálogo de vendas" },
   { to: "/relatorios", icone: "relatorios", rotulo: "Relatórios" },
   { to: "/historico", icone: "historico", rotulo: "Histórico" },
   { to: "/ajuda", icone: "ajuda", rotulo: "Ajuda" }
