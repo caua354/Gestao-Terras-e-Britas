@@ -114,30 +114,32 @@ function serialExcel(texto) {
 }
 
 // Estilos (índices usados em s="…" de cada célula)
-const ESTILO = { padrao: 0, cabecalho: 1, moeda: 2, numero: 3, data: 4, datahora: 5, negrito: 6, negritoMoeda: 7 };
+const ESTILO = { padrao: 0, cabecalho: 1, moeda: 2, numero: 3, data: 4, datahora: 5, negrito: 6, negritoMoeda: 7, percentual: 8, inteiro: 9, secao: 10 };
 
 const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
-<numFmts count="3">
+<numFmts count="4">
 <numFmt numFmtId="164" formatCode="&quot;R$&quot;\\ #,##0.00"/>
 <numFmt numFmtId="165" formatCode="dd/mm/yyyy"/>
 <numFmt numFmtId="166" formatCode="dd/mm/yyyy\\ hh:mm"/>
+<numFmt numFmtId="167" formatCode="0.0%"/>
 </numFmts>
 <fonts count="2">
 <font><sz val="11"/><name val="Calibri"/></font>
 <font><b/><sz val="11"/><name val="Calibri"/></font>
 </fonts>
-<fills count="3">
+<fills count="4">
 <fill><patternFill patternType="none"/></fill>
 <fill><patternFill patternType="gray125"/></fill>
 <fill><patternFill patternType="solid"><fgColor rgb="FFF2B01E"/><bgColor indexed="64"/></patternFill></fill>
+<fill><patternFill patternType="solid"><fgColor rgb="FFFBEBC8"/><bgColor indexed="64"/></patternFill></fill>
 </fills>
 <borders count="2">
 <border><left/><right/><top/><bottom/><diagonal/></border>
 <border><left/><right/><top/><bottom style="thin"><color rgb="FF2B2B2B"/></bottom><diagonal/></border>
 </borders>
 <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
-<cellXfs count="8">
+<cellXfs count="11">
 <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
 <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf>
 <xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
@@ -146,23 +148,60 @@ const STYLES_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="left"/></xf>
 <xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/>
 <xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/>
+<xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>
+<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/>
 </cellXfs>
 <cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
 </styleSheet>`;
 
-// Uma célula pode ser: valor simples, ou { v: valor, negrito: true } para destacar
-function celulaXml(ref, valor, tipo) {
+// Uma célula pode ser um valor simples ou um objeto:
+//   { v: valor, f: "fórmula do Excel", tipo: "moeda", negrito: true, secao: true }
+// Quando há fórmula, "v" é o resultado já calculado (aparece mesmo em programas que não recalculam).
+let SEM_CACHE = false; // só para testes: omite o valor calculado das fórmulas
+
+function escaparFormula(f) {
+  return String(f).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function celulaXml(ref, valor, tipoColuna) {
   let negrito = false;
-  if (valor && typeof valor === "object" && !(valor instanceof Date)) {
+  let secao = false;
+  let formula = null;
+  let tipo = tipoColuna;
+  if (valor && typeof valor === "object") {
     negrito = !!valor.negrito;
+    secao = !!valor.secao;
+    formula = valor.f || null;
+    if (valor.tipo) tipo = valor.tipo;
     valor = valor.v;
+  }
+
+  if (formula) {
+    const fx = `<f>${escaparFormula(formula)}</f>`;
+    const n = Number(valor);
+    const estilo = tipo === "moeda" ? (negrito ? ESTILO.negritoMoeda : ESTILO.moeda)
+      : tipo === "percentual" ? ESTILO.percentual
+      : tipo === "inteiro" ? ESTILO.inteiro
+      : tipo === "numero" ? ESTILO.numero
+      : negrito ? ESTILO.negrito : ESTILO.padrao;
+    if (SEM_CACHE) return `<c r="${ref}" s="${estilo}">${fx}</c>`;
+    if (Number.isFinite(n) && valor !== "" && valor !== null) return `<c r="${ref}" s="${estilo}">${fx}<v>${n}</v></c>`;
+    return `<c r="${ref}" s="${estilo}" t="str">${fx}<v>${escapar(valor ?? "")}</v></c>`;
+  }
+
+  if (secao) {
+    return `<c r="${ref}" s="${ESTILO.secao}" t="inlineStr"><is><t xml:space="preserve">${escapar(valor ?? "")}</t></is></c>`;
   }
   if (valor === null || valor === undefined || valor === "") return "";
 
-  if (tipo === "moeda" || tipo === "numero") {
+  if (tipo === "moeda" || tipo === "numero" || tipo === "percentual" || tipo === "inteiro") {
     const n = Number(valor);
     if (Number.isFinite(n)) {
-      const estilo = tipo === "moeda" ? (negrito ? ESTILO.negritoMoeda : ESTILO.moeda) : ESTILO.numero;
+      const estilo = tipo === "moeda" ? (negrito ? ESTILO.negritoMoeda : ESTILO.moeda)
+        : tipo === "percentual" ? ESTILO.percentual
+        : tipo === "inteiro" ? ESTILO.inteiro
+        : ESTILO.numero;
       return `<c r="${ref}" s="${estilo}"><v>${n}</v></c>`;
     }
   }
@@ -215,7 +254,8 @@ function nomeAba(nome, usados) {
   return final;
 }
 
-export function gerarXlsx(abas) {
+export function gerarXlsx(abas, opcoes = {}) {
+  SEM_CACHE = !!opcoes.semCache;
   const usados = new Set();
   const nomes = abas.map((a) => nomeAba(a.nome, usados));
 
@@ -245,6 +285,7 @@ ${abas.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" Cont
 <sheets>
 ${nomes.map((n, i) => `<sheet name="${escapar(n)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("\n")}
 </sheets>
+<calcPr calcId="191029" fullCalcOnLoad="1"/>
 </workbook>`
     },
     {

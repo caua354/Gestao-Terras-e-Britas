@@ -16,7 +16,7 @@ const FUNDO = rgb(0.953, 0.937, 0.902);
 
 // Fontes padrão do PDF só aceitam caracteres do Latin-1 (acentos do português incluídos)
 const EXTRAS = "–—‘’“”•…€";
-function limpar(texto) {
+export function limpar(texto) {
   return String(texto ?? "")
     .replace(/[   ]/g, " ")
     .split("")
@@ -24,7 +24,7 @@ function limpar(texto) {
     .join("");
 }
 
-function quebrar(texto, fonte, tamanho, largura) {
+export function quebrar(texto, fonte, tamanho, largura) {
   const linhas = [];
   for (const paragrafo of limpar(texto).split("\n")) {
     if (!paragrafo.trim()) { linhas.push(""); continue; }
@@ -59,7 +59,7 @@ export function nomeArquivoProposta(p) {
   return `Proposta-${numeroProposta(p).replace("/", "-")}-${cliente}.pdf`;
 }
 
-async function carregarLogo(pdf, bytesLogo) {
+export async function carregarLogo(pdf, bytesLogo) {
   try {
     let bytes = bytesLogo;
     if (!bytes) {
@@ -134,7 +134,7 @@ export async function gerarPdfProposta(p, opcoes = {}) {
   escrever(`CNPJ: ${empresa.cnpj} · Tel.: ${empresa.telefone}`, { x: xDados, largura: wDados, tamanho: 9.5, cor: CINZA, alinhar: "dir" });
   escrever(empresa.endereco, { x: xDados, largura: wDados, tamanho: 9.5, cor: CINZA, alinhar: "dir" });
   y = Math.min(y, topo - alturaLogo);
-  espaco(-4);
+  espaco(8); // folga abaixo da logo: a linha laranja nunca encosta nela
   pagina.drawLine({ start: { x: MARGEM, y }, end: { x: LARGURA - MARGEM, y }, thickness: 2.2, color: LARANJA });
   espaco(10);
 
@@ -243,7 +243,7 @@ export async function gerarPdfProposta(p, opcoes = {}) {
   return pdf.save();
 }
 
-function baixarArquivo(arquivo) {
+export function baixarArquivo(arquivo) {
   const url = URL.createObjectURL(arquivo);
   const a = document.createElement("a");
   a.href = url;
@@ -274,4 +274,40 @@ export async function compartilharPdfProposta(p) {
   }
   baixarArquivo(arquivo);
   return "baixado";
+}
+
+// Imprime exatamente o mesmo PDF do botão "Baixar PDF".
+// No computador: abre o diálogo de impressão do navegador com o PDF. No celular (ou se o navegador
+// bloquear a impressão direta): abre o PDF em outra aba, de onde dá para imprimir ou compartilhar.
+export async function imprimirPdfProposta(p) {
+  const bytes = await gerarPdfProposta(p);
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const celular = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent);
+  const abrirEmAba = () => { window.open(url, "_blank"); setTimeout(() => URL.revokeObjectURL(url), 120000); return "aberto"; };
+  if (celular) return abrirEmAba();
+
+  return new Promise((resolve) => {
+    const quadro = document.createElement("iframe");
+    quadro.setAttribute("aria-hidden", "true");
+    quadro.style.cssText = "position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0;pointer-events:none";
+    let terminou = false;
+    const limparDepois = () => setTimeout(() => { quadro.remove(); URL.revokeObjectURL(url); }, 120000);
+    const reserva = setTimeout(() => { if (!terminou) { terminou = true; limparDepois(); resolve(abrirEmAba()); } }, 4000);
+    quadro.onload = () => {
+      if (terminou) return;
+      terminou = true;
+      clearTimeout(reserva);
+      try {
+        quadro.contentWindow.focus();
+        quadro.contentWindow.print();
+        limparDepois();
+        resolve("impresso");
+      } catch {
+        limparDepois();
+        resolve(abrirEmAba());
+      }
+    };
+    quadro.src = url;
+    document.body.appendChild(quadro);
+  });
 }

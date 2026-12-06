@@ -11,7 +11,7 @@ import { listarPropostas, criarProposta, atualizarProposta, mudarStatusProposta,
 import { listarClientes } from "../services/clientes";
 import { listarProdutos } from "../services/produtos";
 import { moeda, data, dataSimples, hojeISO, somarDias, mascaraTelefone, mascaraCpfCnpj, linkConversaWhatsApp, statusProposta, STATUS_PROPOSTA, UNIDADES, quantidadeComUnidade } from "../utils/formatar";
-import { baixarPdfProposta, compartilharPdfProposta } from "../utils/propostaPdf";
+import { baixarPdfProposta, compartilharPdfProposta, imprimirPdfProposta } from "../utils/propostaPdf";
 
 const num = (v) => Number(String(v).replace(",", "."));
 const ITEM_VAZIO = { produto_id: "", descricao: "", quantidade: "", unidade: "un", preco: "" };
@@ -191,6 +191,14 @@ export default function Propostas() {
     finally { setGerando(false); }
   }
 
+  async function imprimir(p) {
+    setErro(""); setSucesso(""); setConversa("");
+    setGerando(true);
+    try { await imprimirPdfProposta(p); }
+    catch (err) { setErro("Não foi possível gerar o PDF para imprimir. Tente de novo."); }
+    finally { setGerando(false); }
+  }
+
   async function confirmarExcluir() {
     const p = excluir; setExcluir(null);
     try { await excluirProposta(p.id); setSucesso("Proposta apagada."); if (modo === "ver") setModo("lista"); carregar(); }
@@ -213,7 +221,7 @@ export default function Propostas() {
           <div className="card acoes-proposta">
             <button type="button" className="btn btn-whatsapp" disabled={gerando} onClick={() => compartilhar(p)}><Icone nome="whatsapp" tamanho={24} /> {gerando ? "Gerando PDF…" : "Compartilhar PDF"}</button>
             <button type="button" className="btn btn-primario" disabled={gerando} onClick={() => baixar(p)}><Icone nome="imprimir" tamanho={22} /> Baixar PDF</button>
-            <button type="button" className="btn" onClick={() => window.print()}>Imprimir</button>
+            <button type="button" className="btn" disabled={gerando} onClick={() => imprimir(p)}>Imprimir</button>
             <button type="button" className="btn" onClick={() => editar(p)}><Icone nome="editar" tamanho={20} /> Editar</button>
             <span className={`badge ${s.classe}`}>{s.rotulo}</span>
           </div>

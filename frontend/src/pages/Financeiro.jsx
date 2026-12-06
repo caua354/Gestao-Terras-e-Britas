@@ -9,7 +9,7 @@ import EstadoVazio from "../components/EstadoVazio";
 import Confirmar from "../components/Confirmar";
 import GraficoBalanco from "../components/GraficoBalanco";
 import Icone from "../components/Icone";
-import BotaoBackup from "../components/BotaoBackup";
+import RelatorioGestao from "../components/RelatorioGestao";
 import { obterBalanco } from "../services/financeiro";
 import { listarCadastros } from "../services/cadastros";
 import { listarDespesas, criarDespesa, excluirDespesa } from "../services/despesas";
@@ -116,9 +116,7 @@ export default function Financeiro() {
 
   return (
     <Layout>
-      <CabecalhoPagina icone="financeiro" titulo="Faturamento" subtitulo="Quanto entrou, quanto saiu e o que sobrou.">
-        <BotaoBackup aoSucesso={setSucesso} aoErro={setErro} />
-      </CabecalhoPagina>
+      <CabecalhoPagina icone="financeiro" titulo="Faturamento" subtitulo="Quanto entrou, quanto saiu e o que sobrou." />
 
       <Mensagem tipo="sucesso" onFechar={() => setSucesso("")}>{sucesso}</Mensagem>
       <Mensagem tipo="erro" onFechar={() => setErro("")}>{erro}</Mensagem>
@@ -293,6 +291,8 @@ export default function Financeiro() {
           </div>
         </>
       )}
+
+      <RelatorioGestao />
 
       <Confirmar
         aberto={!!excluir}

@@ -191,9 +191,10 @@ A proposta agora gera o PDF no navegador com a biblioteca `pdf-lib`. Depois de b
 3. No Render, o Build Command do site estático precisa instalar as dependências (`npm install && npm run build`). Se já estiver assim, não muda nada.
 
 
-## Atualização de 03/12/2026: backup em planilha e DigitalOcean
+## Atualização de 05/12/2026: relatório de gestão, PDF da proposta e Render
 
-- **Backup em planilha:** botão **Baixar planilha (backup)** no Painel e em Faturamento. Gera um `.xlsx` com vendas, itens vendidos, pagamentos, gastos, clientes e itens do catálogo. Não precisa instalar nada novo (`npm install` continua igual).
-- **DigitalOcean:** veja o passo a passo completo em `GUIA-DIGITALOCEAN.md`.
-- **Ajuste no banco (`backend/src/db/index.js`):** a conexão agora ignora o `sslmode` da URL e sempre usa SSL, o que é necessário para o banco da DigitalOcean. Neon e Render continuam funcionando.
-- **Ajuste no servidor (`backend/src/index.js`):** aceita o prefixo `/api`, usado quando site e API ficam no mesmo endereço.
+- **Relatório de gestão** (Painel e Faturamento): escolha o período (hoje, 7 dias, 30 dias, 3 meses, 6 meses, 1 ano ou todo o período) e baixe a **planilha (Excel)** ou o **relatório (PDF)**. A planilha tem resumo com fórmulas, evolução, faturamento por item, gastos por tipo/equipamento/funcionário/material, fluxo de caixa, contas a receber, ranking de clientes e todos os lançamentos do período. Com "Todo o período", ela serve como cópia de segurança. Não precisa instalar nada novo.
+- **Proposta:** o botão **Imprimir** agora imprime o mesmo PDF do botão **Baixar PDF** (logo sem linha cortando e assinaturas lado a lado nos dois).
+- **Ajuste no banco (`backend/src/db/index.js`):** a conexão ignora o `sslmode` da URL e sempre usa SSL. Neon e Render continuam funcionando.
+- **Ajuste no servidor (`backend/src/index.js`):** aceita o prefixo `/api`, caso site e API fiquem no mesmo endereço.
+- **Render:** back-end como *Web Service* (Root Directory `backend`, `npm install`, `npm start`, health check `/health`) e site como *Static Site* (Root Directory `frontend`, `npm install && npm run build`, pasta `dist`, regra de Rewrite `/*` → `/index.html`). Variáveis: `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGIN` (URL do site) no back-end e `VITE_API_URL` (URL do back-end) no site.
